@@ -464,8 +464,8 @@
   <div class="focus-box" id="focusBox"></div>
 </header>
 
-<nav class="driver-strip" aria-label="기사별 근무표 바로 열기">
-  <div class="ds-label" id="dsLabel">기사를 누르면 그 사람 근무표</div>
+<nav class="driver-strip" aria-label="기사 이름으로 내 이름 정하기">
+  <div class="ds-label" id="dsLabel">이름을 누르면 그 사람이 '나'가 됩니다</div>
   <div class="ds-grid" id="driverChips"></div>
 </nav>
 
@@ -481,7 +481,7 @@
 
 <footer>
   <span id="footTop">날짜를 누르면 그날 기사 8명 전원의 근무·휴무가 한 줄씩 나옵니다.</span><br>
-  <span id="footMid">기사 이름을 누르면 그 사람의 한 달 근무표가 열립니다.</span><br>
+  <span id="footMid">기사 이름을 누르면 그 사람이 '나'로 바뀌고, 화면도 그 사람 기준으로 바뀝니다.</span><br>
   <span id="footBot">수정 버튼으로 내 근무나 메모를 바꿀 수 있어요.</span>
 </footer>
 
@@ -575,6 +575,7 @@ const O = (m) => ({o:1, m: m || ""});
 
 /* ── 내 이름 (이 폰에서 '나'로 표시할 기사) ── */
 const ME_NAME_KEY = "me:name";
+const BASE_OWNER_NAME = "하법진";   // cur.base(달력·통계 원본)의 주인
 let meName = "";
 try { meName = localStorage.getItem(ME_NAME_KEY) || ""; } catch(e){}
 function isMe(p){ return meName ? p.name === meName : !!p.me; }
@@ -583,6 +584,13 @@ function setMe(name){
   meName = name || "";
   try { if (meName) localStorage.setItem(ME_NAME_KEY, meName); else localStorage.removeItem(ME_NAME_KEY); } catch(e){}
 }
+/* 지금 '나'인 기사 (저장값이 없으면 자료의 me:true) */
+function mePerson(){
+  const people = peopleNow() || [];
+  return people.filter(isMe)[0] || people.filter(p => !!p.me)[0] || null;
+}
+/* cur.base 의 주인(하법진 님)인가 */
+function isBasePerson(p){ return !p ? true : (p.name === BASE_OWNER_NAME || !!p.me); }
 
 const ROSTER = [
   {name:"이학수", empno:"1600609", car0:"6684", d:[
@@ -986,7 +994,8 @@ const mm = d => new Date(cur.y, cur.m - 1, d);   // 그 달 d일의 Date
    ══════════════════════════════════════════════════════════════ */
 const LEGACY_MONTH = "2026-12";
 const LEGACY_PREFIX = "shift2612:";
-const saveKey = (mk, d) => `shift:${mk}:${d}`;
+const saveKey = (mk, d) => `shift:${mk}:${d}`;                        // 하법진 님 키 (예전 그대로)
+const personSaveKey = (mk, name, d) => `shift:${mk}:${name}:${d}`;    // 다른 기사 키 (사람마다 따로)
 
 function readJSON(key){
   try {
@@ -996,6 +1005,7 @@ function readJSON(key){
   return null;
 }
 
+/* 하법진 님 저장값 — 새 키가 없으면 옛 12월 키를 읽는다(지우지 않음) */
 function savedFor(mk, d){
   const mine = readJSON(saveKey(mk, d));
   if (mine) return mine;
@@ -1003,11 +1013,53 @@ function savedFor(mk, d){
   return null;
 }
 
-function getDay(d){
-  const base = (cur.base && cur.base[d]) || {type:"off", route:"휴무", time:"", car:""};
-  const saved = savedFor(curKey, d);
+/* 배차표 로스터의 하루(d[d-1])를 달력이 쓰는 모양으로 */
+function dayFromRoster(p, d){
+  const e = (p && p.d && p.d[d - 1]) || {};
+  const hol = (cur.base && cur.base[d] && cur.base[d].hol) || "";
+  if (e.o){
+    const memo = e.m || "";
+    return {
+      type:"off",
+      route: memo.indexOf("신청") === 0 ? "신청휴무" : "휴무",
+      time:"", car:"", note: memo, hol
+    };
+  }
+  return {type:"work", route: e.r || "근무", time: e.t || "", car: e.c || "", note:"", hol};
+}
+
+/* 그 기사의 그날 — 그 사람 자료 + 그 사람 저장값만 쓴다(사람끼리 섞이지 않음) */
+function rawDayFor(p, d){
+  if (!p || isBasePerson(p)){
+    const base = (cur.base && cur.base[d]) || {type:"off", route:"휴무", time:"", car:""};
+    const saved = savedFor(curKey, d);                        // 하법진 님 키(옛 12월 키 포함)
+    if (saved) return {...base, ...saved, edited:true};
+    return {...base, note: base.note || ""};
+  }
+  const base = dayFromRoster(p, d);
+  const saved = readJSON(personSaveKey(curKey, p.name, d));   // 그 기사 키
   if (saved) return {...base, ...saved, edited:true};
-  return {...base, note: base.note || ""};
+  return base;
+}
+
+/* 하루 일정 — 지금 '나'인 사람 기준 */
+function getDay(d){ return rawDayFor(mePerson(), d); }
+
+/* 지금 '나'의 저장 키 */
+function mySaveKey(mk, d){
+  const p = mePerson();
+  if (!p || isBasePerson(p)) return saveKey(mk, d);
+  return personSaveKey(mk, p.name, d);
+}
+
+/* '원래대로' — 지금 '나'의 저장값만 지운다 */
+function clearMySaved(mk, d){
+  try { localStorage.removeItem(mySaveKey(mk, d)); } catch(e){}
+  const p = mePerson();
+  /* 12월은 하법진 님일 때만 옛 키도 같이 지워야 진짜 원본으로 돌아간다 */
+  if ((!p || isBasePerson(p)) && mk === LEGACY_MONTH){
+    try { localStorage.removeItem(LEGACY_PREFIX + d); } catch(e){}
+  }
 }
 
 /* 그 달 자료가 바뀌면(사진이 오면) 화면을 통째로 다시 그린다 */
@@ -1140,35 +1192,25 @@ function renderGrid(){
   }
 }
 
-/* 그날 기사 8명 줄 만들기 (내 줄은 저장값 반영) */
+/* 그날 기사 8명 줄 만들기 (각자 자기 자료·자기 저장값만) */
 function buildRows(d){
   const people = cur.roster || [];
   return people.map((p, idx) => {
-    if (isMe(p)){
-      const g = getDay(d);
-      const m = g.note || (g.route === "신청휴무" ? "신청" : "");
-      return {
-        idx, name: p.name, empno: p.empno, me: isMe(p),
-        off: g.type !== "work",
-        t: g.time || "", r: g.route || "", c: g.car || "", m: m
-      };
-    }
-    const e = p.d[d - 1] || {};
+    const g = rawDayFor(p, d);
+    const m = g.note || (g.route === "신청휴무" ? "신청" : "");
     return {
       idx, name: p.name, empno: p.empno, me: isMe(p),
-      off: !!e.o, t: e.t || "", r: e.r || "", c: e.c || "", m: e.m || ""
+      off: g.type !== "work",
+      t: g.time || "", r: g.route || "", c: g.car || "", m: m
     };
   });
 }
 
 /* 그 달 실제 근무일수 (표에 손으로 적힌 숫자 대신 계산값) */
 function monthWorkDays(p){
-  if (isMe(p)){
-    let n = 0;
-    for (let d = 1; d <= cur.days; d++) if (getDay(d).type === "work") n++;
-    return n;
-  }
-  return p.d.slice(0, cur.days).filter(e => e && !e.o).length;
+  let n = 0;
+  for (let d = 1; d <= cur.days; d++) if (rawDayFor(p, d).type === "work") n++;
+  return n;
 }
 
 function rowHtml(x){
@@ -1229,12 +1271,12 @@ function renderDetail(){
 
 function renderChips(){
   const people = cur.roster || ROSTER;   // 자료 없는 달에도 기사 이름 줄은 그대로 보이게
-  document.getElementById("dsLabel").innerHTML = `기사를 누르면 그 사람 ${cur.short} 근무표` + ' <button type="button" class="dchip" id="meBtn" style="padding:4px 10px;font-size:12px">내 이름 바꾸기</button>';
+  document.getElementById("dsLabel").innerHTML = `이름을 누르면 그 사람이 '나'가 됩니다` + ' <button type="button" class="dchip" id="meBtn" style="padding:4px 10px;font-size:12px">내 이름 바꾸기</button>';
   const meB = document.getElementById("meBtn");
   if (meB) meB.addEventListener("click", openMePicker);
   document.getElementById("driverChips").innerHTML = people.map((p, idx) =>
     `<button type="button" class="dchip${isMe(p) ? " me" : ""}" data-idx="${idx}"
-       aria-label="${p.name} ${cur.short} 근무표 보기">${p.name}${isMe(p) ? `<span class="dchip-me">나</span>` : ""}</button>`
+       aria-label="${p.name} 이름으로 '나' 정하기">${p.name}${isMe(p) ? `<span class="dchip-me">나</span>` : ""}</button>`
   ).join("");
 }
 
@@ -1250,7 +1292,7 @@ function renderFooter(){
     t1.hidden = false;
     t3.hidden = false;
     t1.textContent = (cur.draft ? "※ 이 달 표는 회사 확정표가 아니라 제가 짠 초안입니다. " : "") + "날짜를 누르면 그날 기사 8명 전원의 근무·휴무가 한 줄씩 나옵니다.";
-    t2.textContent = `기사 이름을 누르면 그 사람의 ${cur.short} 한 달 근무표가 열립니다.`;
+    t2.textContent = "기사 이름을 누르면 그 사람이 '나'로 바뀌고, 화면도 그 사람 기준으로 바뀝니다.";
   }
 }
 
@@ -1280,21 +1322,16 @@ const driverBody = document.getElementById("driverBody");
 let sheetPushed = false;
 let sheetIdx = null;
 
-/* 기사 한 명의 그 달 전체 (내 줄은 저장값 getDay 반영, 공휴일은 그 달 base에서) */
+/* 기사 한 명의 그 달 전체 (그 사람 자료 + 그 사람 저장값만, 공휴일은 그 달 base에서) */
 function monthEntries(p){
   const out = [];
   for (let d = 1; d <= cur.days; d++){
     const baseHol = (cur.base && cur.base[d] && cur.base[d].hol) || "";
-    if (isMe(p)){
-      const g = getDay(d);
-      out.push({
-        d, off: g.type !== "work", hol: g.hol || baseHol,
-        t: g.time || "", r: g.route || "", c: g.car || "", m: g.note || ""
-      });
-    } else {
-      const e = p.d[d - 1] || {};
-      out.push({d, off: !!e.o, hol: baseHol, t: e.t || "", r: e.r || "", c: e.c || "", m: e.m || ""});
-    }
+    const g = rawDayFor(p, d);
+    out.push({
+      d, off: g.type !== "work", hol: g.hol || baseHol,
+      t: g.time || "", r: g.route || "", c: g.car || "", m: g.note || ""
+    });
   }
   return out;
 }
@@ -1439,11 +1476,15 @@ document.addEventListener("keydown", e => {
   if ((e.key === "Escape" || e.key === "Backspace") && driverBackdrop.classList.contains("open")) closeDriver();
 });
 
-/* 메인 화면 위 기사 칩 → 같은 openDriver()로 기사 한 달 보기 */
+/* 메인 화면 위 기사 칩 → 누른 사람을 '나'로 저장하고, 화면을 그 사람 기준으로 다시 그린다 */
 document.getElementById("driverChips").addEventListener("click", e => {
   const chip = e.target.closest(".dchip[data-idx]");
   if (!chip) return;
-  openDriver(Number(chip.dataset.idx));
+  const people = cur.roster || ROSTER;
+  const p = people[Number(chip.dataset.idx)];
+  if (!p) return;
+  setMe(p.name);
+  renderAll();
 });
 
 /* 날짜 상세의 기사 줄을 누르면 그 기사 한 달 보기 */
@@ -1503,10 +1544,7 @@ backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(
 
 document.getElementById("mReset").addEventListener("click", () => {
   if (!modalD) return;
-  const d = modalD;
-  localStorage.removeItem(saveKey(curKey, d));
-  /* 12월은 옛 키도 같이 지워야 "원래대로"가 진짜 원본으로 돌아간다 */
-  if (curKey === LEGACY_MONTH) localStorage.removeItem(LEGACY_PREFIX + d);
+  clearMySaved(curKey, modalD);   // 지금 '나'의 저장값만 지운다
   closeModal();
   renderAll();
 });
@@ -1520,7 +1558,7 @@ document.getElementById("mSave").addEventListener("click", () => {
     car: modalType === "work" ? mCar.value.trim() : "",
     note: mNote.value.trim()
   };
-  localStorage.setItem(saveKey(curKey, modalD), JSON.stringify(obj));
+  localStorage.setItem(mySaveKey(curKey, modalD), JSON.stringify(obj));
   closeModal();
   renderAll();
 });
