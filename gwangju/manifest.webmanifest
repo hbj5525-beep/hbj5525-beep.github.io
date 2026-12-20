@@ -1,0 +1,38 @@
+{
+ "name": "광주영업소 근무표",
+ "short_name": "근무표",
+ "description": "월별 근무 일정과 차량 배정",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "theme_color": "#1b4f9c",
+ "background_color": "#f2f5f9",
+ "icons": [
+  {
+   "src": "icon-192-f7f93bc0.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512-f7f93bc0.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-192-f7f93bc0.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-maskable-512-f7f93bc0.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
