@@ -25,6 +25,10 @@
        color:var(--ink);font-size:20px;font-weight:700;}
   .controls button:active{background:#2a2a2a;}
   .controls button:disabled{opacity:.35;}
+  .listen{padding:10px 16px 14px;}
+  .listen a{display:block;text-align:center;min-height:64px;line-height:64px;border-radius:16px;
+       background:var(--accent);color:#0f0f0f;font-size:21px;font-weight:800;text-decoration:none;}
+  .listen p{margin:8px 2px 0;color:var(--soft);font-size:15px;}
   .mode{padding:6px 16px 0;}
   .mode button{width:100%;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--card);
        color:var(--ink);font-size:19px;font-weight:800;}
@@ -51,6 +55,10 @@
   <span class="count" id="count"></span>
 </header>
 
+<div class="listen">
+  <a id="listenLink" href="https://www.youtube.com/watch_videos?video_ids=jypfhStypNw,vbrUms2H4n4,eBgjxfAb3XA,T_lbViWslLM,unDmzOiutYM,r85WMq_AirY,3vfkQBIrHLo,QmMbKBhCZKc,_wRak_1ganQ,usvW4vuqj0o,C-4i9ASzfi0,Cl1_8U71HYs,PZtePifJFa0,PDNGxaexm1k,JgSKdMnJYc4,35_UF7CH4II,XfxoPWup08c,GZHLX9mX81E,KAapCu6Lchk,ewNPrmNPMS8,-J3Fz28HmiM,OKqkSF9r7UE,yq5sMoZ3gH4,pFlRSpgDtnU,tLZdWWN0IDE,u19472wGKd8,Adm09t7e-iI,W04goLhrvmI,jhO1KBwLcBg,oLEfwIEhnBY,r7YnIExS40Q,n59Qxxb6YB4,zDLUjsmLdds,phLCHg5ZAkg,Zo_O5hhE5QQ,mCPfUidD5_g,BfoneSIlwa8" rel="noopener">🎧 소리로 이어 듣기 (37편)</a>
+  <p>이 단추를 누르면 유튜브에서 37편이 차례로 이어집니다. 화면을 꺼도 소리는 계속 나요.</p>
+</div>
 <div class="player-wrap"><div id="player"></div></div>
 <div class="now">
   <span class="ch" id="ch"></span>
