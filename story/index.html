@@ -25,6 +25,11 @@
        color:var(--ink);font-size:20px;font-weight:700;}
   .controls button:active{background:#2a2a2a;}
   .controls button:disabled{opacity:.35;}
+  .mode{padding:6px 16px 0;}
+  .mode button{width:100%;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--card);
+       color:var(--ink);font-size:19px;font-weight:800;}
+  .mode button.on{border-color:var(--accent);background:#24200f;color:var(--accent);}
+  .mode button:active{background:#2a2a2a;}
   .hint{padding:6px 16px 10px;color:var(--soft);font-size:15px;}
   .list{padding:0 12px;}
   .list h3{font-size:16px;color:var(--soft);font-weight:600;margin:10px 4px 6px;}
@@ -51,12 +56,13 @@
   <span class="ch" id="ch"></span>
   <h2 id="title"></h2>
 </div>
+<div class="mode"><button id="mode" type="button" class="on">🔁 이 편 계속 반복</button></div>
 <div class="controls">
   <button id="prev" type="button">◀ 이전</button>
   <button id="next" type="button">다음 ▶</button>
 </div>
 <div class="msg" id="msg"></div>
-<div class="hint">한 편이 끝나면 다음 편이 저절로 이어집니다.</div>
+<div class="hint" id="hint">한 편이 끝나면 같은 편이 처음부터 다시 재생됩니다.</div>
 
 <div class="list" id="list"></div>
 
@@ -68,6 +74,8 @@ try {
   if (!isNaN(s) && s >= 0 && s < ITEMS.length) idx = s;
 } catch (e) {}
 var player = null, ready = false, endTimer = null;
+var repeat = true;
+try { if (localStorage.getItem('story-repeat') === '0') repeat = false; } catch (e) {}
 
 function $(id){ return document.getElementById(id); }
 
@@ -117,6 +125,26 @@ function go(i, andPlay){
   }
 }
 
+function paintMode(){
+  var b = $('mode');
+  if (repeat) {
+    b.className = 'on';
+    b.textContent = '🔁 이 편 계속 반복';
+    $('hint').textContent = '한 편이 끝나면 같은 편이 처음부터 다시 재생됩니다.';
+  } else {
+    b.className = '';
+    b.textContent = '▶ 다음 편 자동 넘김';
+    $('hint').textContent = '한 편이 끝나면 다음 편이 저절로 이어집니다.';
+  }
+}
+
+function replayThis(){
+  if (!player) return;
+  $('msg').textContent = '';
+  if (player.seekTo) { player.seekTo(0, true); }
+  if (player.playVideo) { player.playVideo(); }
+}
+
 function nextAuto(){
   if (idx < ITEMS.length - 1) { go(idx + 1, true); }
   else { $('msg').textContent = '마지막 편이에요. 처음부터 다시 보시려면 목록에서 골라 주세요.'; }
@@ -130,7 +158,10 @@ function onYouTubeIframeAPIReady(){
     events: {
       onReady: function(){ ready = true; },
       onStateChange: function(ev){
-        if (ev.data === 0) { endTimer = setTimeout(nextAuto, 400); }
+        if (ev.data === 0) {
+          if (repeat) { endTimer = setTimeout(replayThis, 400); }
+          else { endTimer = setTimeout(nextAuto, 400); }
+        }
       },
       onError: function(){
         $('msg').textContent = '이 편은 여기서 재생이 안 돼서 다음 편으로 넘어갑니다.';
@@ -140,10 +171,18 @@ function onYouTubeIframeAPIReady(){
   });
 }
 
+$('mode').addEventListener('click', function(){
+  repeat = !repeat;
+  try { localStorage.setItem('story-repeat', repeat ? '1' : '0'); } catch (e) {}
+  paintMode();
+  if (!repeat) $('msg').textContent = '';
+});
+
 $('prev').addEventListener('click', function(){ if (idx > 0) go(idx - 1, true); });
 $('next').addEventListener('click', function(){ if (idx < ITEMS.length - 1) go(idx + 1, true); });
 
 render();
+paintMode();
 var tag = document.createElement('script');
 tag.src = 'https://www.youtube.com/iframe_api';
 document.head.appendChild(tag);
