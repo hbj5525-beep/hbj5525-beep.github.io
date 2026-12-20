@@ -56,7 +56,7 @@
   <span class="ch" id="ch"></span>
   <h2 id="title"></h2>
 </div>
-<div class="mode"><button id="mode" type="button" class="on">🔁 이 편 계속 반복</button></div>
+<div class="mode"><button id="mode" type="button">🔁 이 편 계속 반복</button></div>
 <div class="controls">
   <button id="prev" type="button">◀ 이전</button>
   <button id="next" type="button">다음 ▶</button>
@@ -74,8 +74,8 @@ try {
   if (!isNaN(s) && s >= 0 && s < ITEMS.length) idx = s;
 } catch (e) {}
 var player = null, ready = false, endTimer = null;
-var repeat = true;
-try { if (localStorage.getItem('story-repeat') === '0') repeat = false; } catch (e) {}
+var repeat = false;
+try { if (localStorage.getItem('story-repeat') === '1') repeat = true; } catch (e) {}
 
 function $(id){ return document.getElementById(id); }
 
@@ -133,7 +133,7 @@ function paintMode(){
     $('hint').textContent = '한 편이 끝나면 같은 편이 처음부터 다시 재생됩니다.';
   } else {
     b.className = '';
-    b.textContent = '▶ 다음 편 자동 넘김';
+    b.textContent = '🔁 이 편 계속 반복';
     $('hint').textContent = '한 편이 끝나면 다음 편이 저절로 이어집니다.';
   }
 }
