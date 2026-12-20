@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0f">
+<title>사연 이어 보기</title>
+<style>
+  :root{--bg:#0f0f0f;--card:#1b1b1b;--ink:#f3f3f3;--soft:#b4b4b4;--line:#333;--accent:#ffb300;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+       font:18px/1.45 -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;}
+  body{padding-bottom:calc(28px + env(safe-area-inset-bottom));}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;}
+  header h1{font-size:17px;margin:0;color:var(--soft);font-weight:600;}
+  header .count{font-size:15px;color:var(--soft);}
+  .player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;}
+  #player{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .now{padding:12px 16px 4px;}
+  .now .ch{display:inline-block;font-size:14px;color:#0f0f0f;background:var(--accent);border-radius:6px;padding:2px 8px;font-weight:700;}
+  .now h2{font-size:21px;line-height:1.4;margin:8px 0 0;font-weight:700;}
+  .controls{display:flex;gap:10px;padding:14px 16px 6px;}
+  .controls button{flex:1;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+       color:var(--ink);font-size:20px;font-weight:700;}
+  .controls button:active{background:#2a2a2a;}
+  .controls button:disabled{opacity:.35;}
+  .hint{padding:6px 16px 10px;color:var(--soft);font-size:15px;}
+  .list{padding:0 12px;}
+  .list h3{font-size:16px;color:var(--soft);font-weight:600;margin:10px 4px 6px;}
+  .item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;min-height:56px;
+       padding:12px 12px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);
+       background:var(--bg);color:var(--ink);font-size:17px;line-height:1.4;}
+  .item .n{flex:0 0 28px;color:var(--soft);font-variant-numeric:tabular-nums;font-weight:700;padding-top:1px;}
+  .item .tx{flex:1;min-width:0;}
+  .item .tx small{display:block;color:var(--soft);font-size:14px;margin-top:3px;}
+  .item.cur{border-color:var(--accent);background:#24200f;}
+  .item.cur .n{color:var(--accent);}
+  .item:active{background:#2a2a2a;}
+  .msg{padding:8px 16px;color:var(--accent);font-size:16px;min-height:24px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>사연 이어 보기</h1>
+  <span class="count" id="count"></span>
+</header>
+
+<div class="player-wrap"><div id="player"></div></div>
+<div class="now">
+  <span class="ch" id="ch"></span>
+  <h2 id="title"></h2>
+</div>
+<div class="controls">
+  <button id="prev" type="button">◀ 이전</button>
+  <button id="next" type="button">다음 ▶</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="hint">한 편이 끝나면 다음 편이 저절로 이어집니다.</div>
+
+<div class="list" id="list"></div>
+
+<script>
+var ITEMS = [{"id": "r7YnIExS40Q", "t": "10년째 나를 모시는 사위, 아들이 돈을 달라고 온 날", "c": "황혼사연"}, {"id": "Zo_O5hhE5QQ", "t": "70세 엄마가 집을 팔겠다고 하자, 자식들이 달라진 날", "c": "황혼사연"}, {"id": "mCPfUidD5_g", "t": "며느리가 내 연금을 훔쳤다고 한 날, 통장에서 나온 며느리의 비밀", "c": "황혼사연"}, {"id": "BfoneSIlwa8", "t": "70세 엄마가 친구에게 빌려준 노후 자금, 자식들이 사기라고 하던 날", "c": "황혼사연"}, {"id": "oLEfwIEhnBY", "t": "아들이 가난한 엄마를 부끄러워한 날, 회장님이 무릎 꿇은 이유", "c": "황혼사연"}, {"id": "zDLUjsmLdds", "t": "부자 친구가 비웃은 한복, 그 한복을 지은 건 나였다", "c": "황혼사연"}, {"id": "n59Qxxb6YB4", "t": "70세 엄마의 고백, 자식들이 반대한 날 — 남편이 남긴 편지 한 통", "c": "황혼사연"}, {"id": "phLCHg5ZAkg", "t": "요양원 책자를 내민 며느리, 시어머니가 꺼낸 통장 한 장", "c": "황혼사연"}, {"id": "W04goLhrvmI", "t": "“어머님은 시외버스 타고 오세요” 칠순 장모 대신 케이크를 새 차에 태운 딸 부부… 호텔 대표이사가 장모에게 고개 숙인 순간 얼어붙었습니다", "c": "황혼사연 실화극장"}, {"id": "Cl1_8U71HYs", "t": "엄마보다 케이크가 중요했던 딸, 호텔 대표가 내민 사진에 얼어붙었다", "c": "황혼사연 실화극장"}, {"id": "GZHLX9mX81E", "t": "상견례에서 택시 기사 아빠의 말을 끊었던 딸… 한 달 뒤에야 그 뒷말을 들었습니다", "c": "황혼사연 실화극장"}, {"id": "eBgjxfAb3XA", "t": "“우리 아빠는 그냥 택시 기사예요” 상견례에서 예비 시아버지가 벌떡 일어나 허리를 숙였다", "c": "황혼사연 실화극장"}, {"id": "Adm09t7e-iI", "t": "유산 일주일, 김장 대야 앞엔 이미 제 자리가 있었습니다… 남편이 전날 밤 보낸 문자", "c": "황혼사연 실화극장"}, {"id": "unDmzOiutYM", "t": "“여보, 나 배 아파 ” “고모 듣잖아 ” 유산 일주일째, 시댁 김장날", "c": "황혼사연 실화극장"}, {"id": "jhO1KBwLcBg", "t": "나이 드니 “밥은 잘 먹었니” 그 말이 참 좋습니다 꿈꾸던 노인이 되었나요", "c": "황혼사연 실화극장"}, {"id": "vbrUms2H4n4", "t": "칠순 엄마한테 김장 100포기 맡긴 남매… “엄마가 그 통 가져가랬어”", "c": "황혼사연 실화극장"}, {"id": "PDNGxaexm1k", "t": "칠순 잔치에서 처가를 ‘없는 집’이라 한 사위… 다음 날, 장인은 사위 앞으로 등기를 보냈습니다", "c": "황혼사연 실화극장"}, {"id": "_wRak_1ganQ", "t": "“엄마 글씨 맞지” 장인이 보낸 등기에서 시누이가 알아본 세 글자", "c": "황혼사연 실화극장"}, {"id": "jypfhStypNw", "t": "“그 손 좀 식탁에서 치우세요” 상견례에서 아버지를 모욕한 여자… 한 달 뒤 그 딸 앞에 앉았습니다", "c": "황혼사연 실화극장"}, {"id": "XfxoPWup08c", "t": "“도배장이 딸이 무슨 우리 집 며느리야” 아버지 모욕한 원장 부인… 한 달 뒤 심사위원장은 그 딸이었습니다.", "c": "황혼사연 실화극장"}, {"id": "QmMbKBhCZKc", "t": "“이삿짐이나 나르던 사람이!” 술잔 엎은 사돈… 계약장에서 아버지가 내민 조건", "c": "황혼사연 실화극장"}, {"id": "pFlRSpgDtnU", "t": "“평생 남의 이삿짐이나 나르던 사람이”라고 무시하며 아버지 술잔을 엎은 사돈 한달뒤 그회사 매각 계약서에 아버지가 펜을 들었습니다", "c": "황혼사연 실화극장"}, {"id": "T_lbViWslLM", "t": "헬멧 들고 온 사위를 '배달기사' 취급한 장모… 명함 한 장에 얼어붙었다", "c": "황혼사연 실화극장"}, {"id": "KAapCu6Lchk", "t": "매일 원하는 남편 성욕에 지친 아내의 충격적인 결말", "c": "별빛 인생극장"}, {"id": "PZtePifJFa0", "t": "53세 장어집 여사장에게 반해버린 알바생의 금기 로맨스", "c": "별빛 인생극장"}, {"id": "tLZdWWN0IDE", "t": "수영장 물속에서 느낀 충격…35세 여자가 58세 남자를 선택한 이유", "c": "별빛 인생극장"}, {"id": "yq5sMoZ3gH4", "t": "물리치료사 시아버지가 며느리에게 도수치료, 충격적 금기 로맨스", "c": "별빛 인생극장"}, {"id": "-J3Fz28HmiM", "t": "외로움을 혼자 위로하는 재벌회장을 목격한 간병인, 그의 충격적인 제안", "c": "별빛 인생극장"}, {"id": "u19472wGKd8", "t": "사찰에서 스님을 처음 만난 40대 여성, 12년의 금욕을 깬 충격적인 결말", "c": "별빛 인생극장"}, {"id": "usvW4vuqj0o", "t": "60살 비뇨기과 여의사, 사위와의 비밀 만남", "c": "별빛 인생극장"}, {"id": "35_UF7CH4II", "t": "너무 커서 60세 교수의 제안을 받아들인 조교의 충격적인 결말", "c": "별빛 인생극장"}, {"id": "3vfkQBIrHLo", "t": "커도 너무 커서, 55세 100억 건물주의 고민은 돈으로는 외로움을 살수 없다", "c": "별빛 인생극장"}, {"id": "OKqkSF9r7UE", "t": "노래방 도우미를 불렀더니 식품회사 사장에 충격적 결말", "c": "별빛 인생극장"}, {"id": "JgSKdMnJYc4", "t": "월세 내라고 독촉하러 간 60대 집주인, 40대 총각의 충격적인 제안", "c": "별빛 인생극장"}, {"id": "ewNPrmNPMS8", "t": "결혼 35년차, 달라진 남편의 모습에 당황했습니다", "c": "별빛 인생극장"}, {"id": "C-4i9ASzfi0", "t": "돈을 받고 외로움을 달래주는 그녀의 충격적 진실", "c": "별빛 인생극장"}, {"id": "r85WMq_AirY", "t": "대책없이 커서 55까지 총각인 수리공을 위로해준 한여사", "c": "별빛 인생극장"}];
+var idx = 0;
+try {
+  var s = parseInt(localStorage.getItem('story-index') || '0', 10);
+  if (!isNaN(s) && s >= 0 && s < ITEMS.length) idx = s;
+} catch (e) {}
+var player = null, ready = false, endTimer = null;
+
+function $(id){ return document.getElementById(id); }
+
+function render(){
+  var it = ITEMS[idx];
+  $('ch').textContent = it.c;
+  $('title').textContent = it.t;
+  $('count').textContent = (idx+1) + ' / ' + ITEMS.length;
+  $('prev').disabled = (idx === 0);
+  $('next').disabled = (idx === ITEMS.length - 1);
+  var l = $('list'); l.innerHTML = '';
+  var h = document.createElement('h3');
+  h.textContent = '목록 — 누르면 그 편부터 이어서 재생돼요';
+  l.appendChild(h);
+  for (var i = 0; i < ITEMS.length; i++){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'item' + (i === idx ? ' cur' : '');
+    b.dataset.i = i;
+    var n = document.createElement('span'); n.className='n'; n.textContent = (i+1) + '.';
+    var tx = document.createElement('span'); tx.className='tx';
+    tx.textContent = ITEMS[i].t;
+    var sm = document.createElement('small'); sm.textContent = ITEMS[i].c;
+    tx.appendChild(sm);
+    b.appendChild(n); b.appendChild(tx);
+    b.addEventListener('click', (function(k){ return function(){ go(k, true); }; })(i));
+    l.appendChild(b);
+  }
+  try { localStorage.setItem('story-index', String(idx)); } catch (e) {}
+  var cur = l.querySelector('.item.cur');
+  if (cur && cur.scrollIntoView && window.scrollY > 120) {
+    cur.scrollIntoView({block:'nearest'});
+  }
+}
+
+function go(i, andPlay){
+  if (i < 0 || i >= ITEMS.length) return;
+  idx = i;
+  clearTimeout(endTimer);
+  render();
+  if (!player) return;
+  if (andPlay) {
+    player.loadVideoById(ITEMS[idx].id);
+    $('msg').textContent = '';
+  } else if (player.cueVideoById) {
+    player.cueVideoById(ITEMS[idx].id);
+  }
+}
+
+function nextAuto(){
+  if (idx < ITEMS.length - 1) { go(idx + 1, true); }
+  else { $('msg').textContent = '마지막 편이에요. 처음부터 다시 보시려면 목록에서 골라 주세요.'; }
+}
+
+function onYouTubeIframeAPIReady(){
+  player = new YT.Player('player', {
+    width: '100', height: '100',
+    videoId: ITEMS[idx].id,
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 },
+    events: {
+      onReady: function(){ ready = true; },
+      onStateChange: function(ev){
+        if (ev.data === 0) { endTimer = setTimeout(nextAuto, 400); }
+      },
+      onError: function(){
+        $('msg').textContent = '이 편은 여기서 재생이 안 돼서 다음 편으로 넘어갑니다.';
+        endTimer = setTimeout(nextAuto, 1200);
+      }
+    }
+  });
+}
+
+$('prev').addEventListener('click', function(){ if (idx > 0) go(idx - 1, true); });
+$('next').addEventListener('click', function(){ if (idx < ITEMS.length - 1) go(idx + 1, true); });
+
+render();
+var tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+</script>
+</body>
+</html>
