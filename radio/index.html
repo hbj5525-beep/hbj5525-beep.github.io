@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100c">
+<title>사연 라디오</title>
+<style>
+  :root{--bg:#14100c;--card:#221b14;--ink:#f6efe6;--soft:#bda994;--line:#3b2f24;--accent:#ffb300;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+      font:18px/1.45 -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;}
+  body{padding:10px 14px calc(30px + env(safe-area-inset-bottom));}
+  h1{font-size:18px;color:var(--soft);font-weight:700;margin:6px 2px 10px;}
+  .now{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;}
+  .now .ch{display:inline-block;font-size:14px;color:#14100c;background:var(--accent);border-radius:6px;padding:2px 8px;font-weight:800;}
+  .now h2{font-size:20px;line-height:1.4;margin:8px 0 0;font-weight:700;}
+  .now .time{color:var(--soft);font-size:15px;margin-top:6px;}
+  .big{display:flex;gap:10px;margin-bottom:12px;}
+  .big button{flex:1;min-height:70px;border-radius:18px;border:0;font-size:23px;font-weight:800;
+      background:var(--accent);color:#14100c;}
+  .big button.ghost{flex:0 0 34%;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:19px;}
+  .big button:active{filter:brightness(.9);}
+  .msg{color:var(--accent);font-size:16px;min-height:22px;margin:0 2px 8px;}
+  .item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;min-height:58px;
+      padding:12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);
+      background:var(--bg);color:var(--ink);font-size:17px;line-height:1.4;}
+  .item .n{flex:0 0 26px;color:var(--soft);font-weight:700;padding-top:1px;}
+  .item .tx{flex:1;min-width:0;}
+  .item .tx small{display:block;color:var(--soft);font-size:14px;margin-top:4px;}
+  .item.cur{border-color:var(--accent);background:#2a2213;}
+  .item.cur .n{color:var(--accent);}
+  .hint{color:var(--soft);font-size:15px;margin:2px 2px 12px;}
+</style>
+</head>
+<body>
+<h1>사연 라디오</h1>
+<div class="now">
+  <span class="ch">컬투쇼 레전드 사연</span>
+  <h2 id="title"></h2>
+  <div class="time" id="time"></div>
+</div>
+<div class="big">
+  <button id="play" type="button">▶  재생</button>
+  <button id="prev" type="button" class="ghost">◀</button>
+  <button id="next" type="button" class="ghost">▶</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="hint">한 편이 끝나면 다음 사연이 저절로 이어집니다. 화면을 꺼도 소리는 계속 나요.</div>
+<div id="list"></div>
+<audio id="au" preload="none" playsinline></audio>
+<script>
+var ITEMS = [{"t": "261214 사장님 왜 그러셨어요, 비디오 시절, 늙크크, 쌍비읍, 엄마 엄마", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/12/261214-01-1797293210944.mp3?vod_id=V0000364436&podcast_id=P0000001006", "d": "00:15:14", "p": "Mon, 14 Dec 2026 09:06:51 +0900"}, {"t": "261207 베트남 다낭에서 생긴 일, 다섯 살 아들의 효심, 아내가 나랑 결혼한 이유, 제가 도와드릴게요, 말이 안통해요, 70대 할머니들의 여행, 로봇청소기의 발견", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/12/261207-01-1796904911123.mp3?vod_id=V0000364436&podcast_id=P0000001005", "d": "00:17:14", "p": "Thu, 10 Dec 2026 21:20:00 +0900"}, {"t": "261130 아이고 드러버라, 사진을 보다가, 부모님의 꿈, 빠른 전개 급 결말, 미국에서 오래 살다 오신 고객님, 너 진짜 이럴래, 퇴사자는 인사과로, 소심한 사람이 목욕탕에 가면 생기는 일", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/12/261130-01-1796083815452.mp3?vod_id=V0000364436&podcast_id=P0000001004", "d": "00:18:25", "p": "Mon, 30 Nov 2026 09:10:16 +0900"}, {"t": "261123 민성이형, 들통났다, 있다 없으니까, 더듬는 남자, 답답한 엄마", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/11/261123-01-1795478104747.mp3?vod_id=V0000364436&podcast_id=P0000001003", "d": "00:13:34", "p": "Mon, 23 Nov 2026 08:55:05 +0900"}, {"t": "261116 부부의 세계, 악마가 되었다, 짧지만 굵은 사연, 안정형 남친, 은사님, 욕먹은 사위", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/11/261116-01-1794818413960.mp3?vod_id=V0000364436&podcast_id=P0000001002", "d": "00:15:32", "p": "Mon, 16 Nov 2026 17:40:14 +0900"}, {"t": "261109 네고왕 아저씨, 동전빨래방에서, 시어머니의 한마디, 부모 얼굴에 먹칠하기, 트라우마가 생겼어요", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/11/261109-01-1794269349282.mp3?vod_id=V0000364436&podcast_id=P0000001001", "d": "00:14:12", "p": "Mon, 09 Nov 2026 09:09:10 +0900"}, {"t": "261102 체육대회의 추억, 알에서 태어났어요, 간절함이 이룬 쾌거, 할머니가 너무해, 화 많은 남편을 굴복시키는 방법", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/11/261102-01-1793664540143.mp3?vod_id=V0000364436&podcast_id=P0000001000", "d": "00:16:41", "p": "Mon, 02 Nov 2026 09:09:00 +0900"}, {"t": "261026 신체의 비밀, 우리집 보물창고, 우리 할머니의 인기비결, 어머 왜 이러세요, 반고흐가 될 뻔한 동생", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/10/261026-01-1793060118728.mp3?vod_id=V0000364436&podcast_id=P0000000999", "d": "00:16:56", "p": "Mon, 26 Oct 2026 09:15:19 +0900"}, {"t": "261019 솔직한 할머니, 할아버지의 제삿날, 남편의 첫차, 끝말잇기, 회사 레크리에이션에서 생긴 일", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/10/261019-01-1792454990153.mp3?vod_id=V0000364436&podcast_id=P0000000998", "d": "00:13:46", "p": "Mon, 19 Oct 2026 09:09:50 +0900"}, {"t": "261012 뜻밖의 단어, 교감 선생님, 비상구의 마에스트로, 울지마 이 바보야, 사타구니, 거절 못 하는 남편", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/10/261012-01-1791850260696.mp3?vod_id=V0000364436&podcast_id=P0000000997", "d": "00:19:24", "p": "Mon, 12 Oct 2026 09:11:01 +0900"}, {"t": "261005 모태솔로, 비뇨의학과에서 생긴 일, 불편한 택시, 배려의 진실, 우아한 시어머니, 출국심사", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/10/261005-01-1791205808094.mp3?vod_id=V0000364436&podcast_id=P0000000996", "d": "00:17:01", "p": "Mon, 05 Oct 2026 22:10:08 +0900"}, {"t": "260928 이모부 기억 속의 그 날, 참지 않아, 저 맞다니까요, 자식 군대 보내는 심정, 그것이 알고 싶다", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/09/260928-01-1790640546749.mp3?vod_id=V0000364436&podcast_id=P0000000995", "d": "00:16:08", "p": "Mon, 28 Sep 2026 09:09:07 +0900"}, {"t": "260921 노래방, 애기는 어디 있나요, TV볼륨 50, 지압길", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/09/260921-01-1790122362511.mp3?vod_id=V0000364436&podcast_id=P0000000994", "d": "00:10:40", "p": "Mon, 21 Sep 2026 09:12:42 +0900"}, {"t": "260914 내가 한 대답, 아저씨와 말싸움, 조카의 비밀, 아저씨가 역정을 내신 이유, 지방흡입, 웅이 엄마", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/09/260914-01-1789376197794.mp3?vod_id=V0000364436&podcast_id=P0000000993", "d": "00:15:36", "p": "Mon, 14 Sep 2026 18:05:00 +0900"}, {"t": "260907 이제는 이 이야기를 세상에 알려도 될 것 같아요, 스무고개, 할아버지와 목욕탕, 고속도로 위에서, 증명 완료", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/09/260907-01-1788998674764.mp3?vod_id=V0000364436&podcast_id=P0000000992", "d": "00:15:56", "p": "Mon, 07 Sep 2026 09:04:35 +0900"}, {"t": "260831 영혼의 펌프질, 장영금 후보에게 온 전화, 보이스피싱", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/09/260831-01-1788239103035.mp3?vod_id=V0000364436&podcast_id=P0000000991", "d": "00:10:45", "p": "Mon, 31 Aug 2026 14:05:03 +0900"}, {"t": "260825 언젠가, 내 가슴의 비밀, 미역국, 눈에는 눈 이에는 이, 남편 괜찮아", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/08/260825-01-1787703495211.mp3?vod_id=V0000364436&podcast_id=P0000000990", "d": "00:13:23", "p": "Tue, 25 Aug 2026 09:18:15 +0900"}, {"t": "260817 그게 무슨 소리에요, 남편의 귀촌, 측은지심, 술취한 여동생, 고함항아리, 찜질방, 하지마소", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/08/260817-01-1786973834694.mp3?vod_id=V0000364436&podcast_id=P0000000989", "d": "00:18:44", "p": "Mon, 17 Aug 2026 22:37:15 +0900"}, {"t": "260810 꺼져, 알림장, 기도하는 옆집 아줌마", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/08/260810-01-1786407004616.mp3?vod_id=V0000364436&podcast_id=P0000000988", "d": "00:10:53", "p": "Mon, 10 Aug 2026 09:10:05 +0900"}, {"t": "260803 내 이름은, 막내야 그만 울어, 아버지의 로또 번호, 그게 어려운 질문이냐, 목욕탕에서 만난 인연, 이삿짐센터, 초코가루", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/08/260803-01-1785802884096.mp3?vod_id=V0000364436&podcast_id=P0000000987", "d": "00:19:46", "p": "Mon, 03 Aug 2026 09:21:24 +0900"}, {"t": "260727 이야기꾼 아빠, 만선, 시험시간, 애는 그럴 수 있지, 한글공부하는 아들, 비켜, 뇌가 순수한 아내", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/07/260727-01-1785198166622.mp3?vod_id=V0000364436&podcast_id=P0000000986", "d": "00:19:09", "p": "Mon, 27 Jul 2026 09:22:47 +0900"}, {"t": "260720 만나지마, 사실만 믿는 우리 엄마, 미남이었던 남자, 호주변기, 그 손으로, 상견례 자리에서", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/07/260720-01-1784592471433.mp3?vod_id=V0000364436&podcast_id=P0000000985", "d": "00:15:13", "p": "Mon, 20 Jul 2026 09:07:52 +0900"}, {"t": "260713 일타쌍피, 숨 막히던 바이킹, 아버님 저는요, 뚠뚠해, 아들이 우는 이유, 200퍼센트 리얼맞선", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/07/260713-01-1783987718940.mp3?vod_id=V0000364436&podcast_id=P0000000984", "d": "00:21:15", "p": "Mon, 13 Jul 2026 09:08:39 +0900"}, {"t": "260706 숙취와 용기, 한강공원에 나타난 그 분, 관종인생, 푸꾸옥, 할머니의 바람", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/07/260706-01-1783383450507.mp3?vod_id=V0000364436&podcast_id=P0000000983", "d": "00:13:48", "p": "Mon, 06 Jul 2026 09:11:39 +0900"}, {"t": "260629 다섯 살 우리 막내, 엄마의 팩트폭력, 개보다 못하냐, 슬픈 제이슨, 개와 소, 우리 엄마는 못 말려, 똥인지 방구인지, 사춘기 아들", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/07/260629-01-1782864601287.mp3?vod_id=V0000364436&podcast_id=P0000000982", "d": "00:21:46", "p": "Mon, 29 Jun 2026 09:10:02 +0900"}, {"t": "260622 참 좋은 부부 에어컨, 이리로 오세요, 독거남과 파스, 트로트에는 관심이 없는 부모님, 많은 남편", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/06/260622-01-1782259498145.mp3?vod_id=V0000364436&podcast_id=P0000000981", "d": "00:17:21", "p": "Mon, 22 Jun 2026 09:04:58 +0900"}, {"t": "260615 잊지 못할 졸업식, 나쁜여자, 인증샷 좀 부탁드려요, 취중진담, 하필이면 나온 말이.......!", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/06/260615-01-1781570194546.mp3?vod_id=V0000364436&podcast_id=P0000000980", "d": "00:13:48", "p": "Mon, 15 Jun 2026 09:36:35 +0900"}, {"t": "260608 판도라의 식빵, 스리랑카 친구 아산, 부글부글 풍선, 한의원에서 일어난 일", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/09/260608-02-1788339636875.mp3?vod_id=V0000364436&podcast_id=P0000000979", "d": "00:14:27", "p": "Wed, 02 Sep 2026 18:10:00 +0900"}, {"t": "260601 박수치지 마세요, 내가 뭣이 될 상인가, 나와라이, 소통하는 치과의사, 예쁘게 말하기, 할머니다, 아버지의 말동무", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/06/260601-01-1780358867481.mp3?vod_id=V0000364436&podcast_id=P0000000978", "d": "00:20:37", "p": "Mon, 01 Jun 2026 09:07:48 +0900"}, {"t": "260525 불행에도 급이 있다, 엄마가 싫어하는 말, 소주로 가글한 남편, 자라 이야기", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/05/260525-01-1779771884702.mp3?vod_id=V0000364436&podcast_id=P0000000977", "d": "00:12:20", "p": "Mon, 25 May 2026 14:04:45 +0900"}, {"t": "260518 깻잎콩잎, 군인놀이, 몇 학년 몇 반, 궁금한 건 못 참아, 태권도장, 아내의 쇼핑을 끝내는 가장 빠른 방법", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/05/260518-01-1779149295869.mp3?vod_id=V0000364436&podcast_id=P0000000976", "d": "00:16:25", "p": "Mon, 18 May 2026 09:08:16 +0900"}, {"t": "260511 할아버지 젖꼭지, 바람과 함께 사라지다, 유전자의 배신, 바다 한가운데서 생긴 일", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/05/260511-01-1778544297844.mp3?vod_id=V0000364436&podcast_id=P0000000975", "d": "00:12:49", "p": "Mon, 11 May 2026 09:04:58 +0900"}, {"t": "260504 아빠 나한테만 말해봐, 나는 살았지만, 겨울입니다, 오빠차, 발지모를 아시나요", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/05/260504-01-1777979902962.mp3?vod_id=V0000364436&podcast_id=P0000000974", "d": "00:16:16", "p": "Mon, 04 May 2026 20:18:23 +0900"}, {"t": "260427 깨끗해요, 삼육구 삼육구 삼육구 삼육구, 서영락 대리, 떡볶이, 첫 만남은 너무 어려워, 아줌마의 위로", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/04/260427-01-1777334570719.mp3?vod_id=V0000364436&podcast_id=P0000000973", "d": "00:15:36", "p": "Mon, 27 Apr 2026 09:02:51 +0900"}, {"t": "260420 빙글빙글, 앞만 보고 달리는 대한민국, 만혼, 웬만해선 그들을 막을 수 없다, 똥을 많이 싸는 한 가족의 이야기", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/04/260420-01-1776729733696.mp3?vod_id=V0000364436&podcast_id=P0000000972", "d": "00:14:34", "p": "Mon, 20 Apr 2026 09:02:14 +0900"}, {"t": "260413 앞뒤가 다른 울 엄마, 나비야, 다래끼, 그게 어디로 갔을까잉, 어깨빵 대처법, 헬스장 여신님의 인기비결", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/04/260413-01-1776140842348.mp3?vod_id=V0000364436&podcast_id=P0000000971", "d": "00:14:13", "p": "Mon, 13 Apr 2026 13:27:22 +0900"}, {"t": "260406 내가 너를 낳고 미역국을 먹었다, 음모론, 무수면 내시경 도전기, 내 고추, 푸르륵 삐익", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/04/260406-01-1775520221461.mp3?vod_id=V0000364436&podcast_id=P0000000970", "d": "00:10:43", "p": "Mon, 06 Apr 2026 09:03:42 +0900"}, {"t": "260330 최재훈, 바른 말 고운 말을 씁시다, 연애의 흑역사, 할머니, 매직아이 소개팅, 병원에서, 키 큰 여자", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/03/260330-01-1774915915032.mp3?vod_id=V0000364436&podcast_id=P0000000969", "d": "00:16:11", "p": "Mon, 30 Mar 2026 09:11:56 +0900"}, {"t": "260323 스쿠터 할머니, 금연을 응원합니다, 어머님 죄송합니다, 엄마의 치아, 내 안의 우주가 무너진 날", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/03/260323-01-1774310758744.mp3?vod_id=V0000364436&podcast_id=P0000000968", "d": "00:13:10", "p": "Mon, 23 Mar 2026 09:06:00 +0900"}, {"t": "260316 나도 여자랍니다, 뒤늦은 수술, 한 여름 밤의 똥, 초3 아들의 시, 저한테 왜 그러시는 거예요, 할머니의 부부감별법", "u": "http://podcastdown.sbs.co.kr/powerfm/2026/03/260316-01-1773705834953.mp3?vod_id=V0000364436&podcast_id=P0000000967", "d": "00:14:43", "p": "Mon, 16 Mar 2026 09:03:55 +0900"}];
+var idx = 0;
+try { var s = parseInt(localStorage.getItem('radio-index')||'0',10); if(!isNaN(s)&&s>=0&&s<ITEMS.length) idx=s; } catch(e){}
+var au = document.getElementById('au');
+function $(id){return document.getElementById(id);}
+function fmt(sec){ if(!isFinite(sec)) return ''; var m=Math.floor(sec/60), s2=Math.floor(sec%60); return m+':'+(s2<10?'0':'')+s2; }
+function render(){
+  var it=ITEMS[idx];
+  $('title').textContent=it.t;
+  $('time').textContent=(idx+1)+' / '+ITEMS.length+(it.d?'  ·  '+it.d:'');
+  var l=$('list'); l.innerHTML='';
+  for(var i=0;i<ITEMS.length;i++){
+    var b=document.createElement('button');
+    b.type='button'; b.className='item'+(i===idx?' cur':'');
+    var n=document.createElement('span'); n.className='n'; n.textContent=(i+1)+'.';
+    var tx=document.createElement('span'); tx.className='tx'; tx.textContent=ITEMS[i].t;
+    var sm=document.createElement('small'); sm.textContent=ITEMS[i].p||'';
+    tx.appendChild(sm); b.appendChild(n); b.appendChild(tx);
+    b.addEventListener('click',(function(k){return function(){go(k,true);};})(i));
+    l.appendChild(b);
+  }
+  try{ localStorage.setItem('radio-index',String(idx)); }catch(e){}
+}
+function go(i, play){
+  if(i<0||i>=ITEMS.length) return;
+  idx=i; render();
+  au.src=ITEMS[idx].u;
+  if(play){ au.play().then(function(){ $('play').textContent='❚❚  멈춤'; }).catch(function(){ $('msg').textContent='재생을 한 번 눌러 주세요.'; }); }
+  $('msg').textContent='';
+}
+$('play').addEventListener('click', function(){
+  if(!au.src) { go(idx,true); return; }
+  if(au.paused){ au.play(); $('play').textContent='❚❚  멈춤'; }
+  else { au.pause(); $('play').textContent='▶  재생'; }
+});
+$('prev').addEventListener('click',function(){ if(idx>0) go(idx-1,true); });
+$('next').addEventListener('click',function(){ if(idx<ITEMS.length-1) go(idx+1,true); });
+au.addEventListener('ended',function(){ if(idx<ITEMS.length-1) go(idx+1,true); else $('msg').textContent='마지막 사연이에요.'; });
+au.addEventListener('error',function(){ $('msg').textContent='이 사연은 재생이 안 돼서 다음으로 넘어갑니다.'; setTimeout(function(){ if(idx<ITEMS.length-1) go(idx+1,true); },1200); });
+au.addEventListener('play',function(){ $('play').textContent='❚❚  멈춤'; });
+au.addEventListener('pause',function(){ $('play').textContent='▶  재생'; });
+render();
+</script>
+</body>
+</html>
