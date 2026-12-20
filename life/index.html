@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0f">
+<title>실화 사연 듣기</title>
+<style>
+  :root{--bg:#0f0f0f;--card:#1b1b1b;--ink:#f3f3f3;--soft:#b4b4b4;--line:#333;--accent:#ffb300;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+       font:18px/1.45 -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;}
+  body{padding-bottom:calc(28px + env(safe-area-inset-bottom));}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px;}
+  header h1{font-size:17px;margin:0;color:var(--soft);font-weight:600;}
+  header .count{font-size:15px;color:var(--soft);}
+  .crit{padding:0 16px 8px;color:var(--soft);font-size:14px;line-height:1.4;}
+  .player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;}
+  #player{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .now{padding:12px 16px 4px;}
+  .now .ch{display:inline-block;font-size:14px;color:#0f0f0f;background:var(--accent);border-radius:6px;padding:2px 8px;font-weight:700;}
+  .now h2{font-size:21px;line-height:1.4;margin:8px 0 0;font-weight:700;}
+  .now .meta{margin-top:6px;color:var(--soft);font-size:15px;}
+  .controls{display:flex;gap:10px;padding:14px 16px 6px;}
+  .controls button{flex:1;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+       color:var(--ink);font-size:20px;font-weight:700;}
+  .controls button:active{background:#2a2a2a;}
+  .controls button:disabled{opacity:.35;}
+  .listen{padding:10px 16px 14px;}
+  .listen a{display:block;text-align:center;min-height:64px;line-height:64px;border-radius:16px;
+       background:var(--accent);color:#0f0f0f;font-size:21px;font-weight:800;text-decoration:none;}
+  .listen p{margin:8px 2px 0;color:var(--soft);font-size:15px;}
+  .mode{padding:6px 16px 0;}
+  .mode button{width:100%;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--card);
+       color:var(--ink);font-size:19px;font-weight:800;}
+  .mode button.on{border-color:var(--accent);background:#24200f;color:var(--accent);}
+  .mode button:active{background:#2a2a2a;}
+  .hint{padding:6px 16px 10px;color:var(--soft);font-size:15px;}
+  .list{padding:0 12px;}
+  .list h3{font-size:16px;color:var(--soft);font-weight:600;margin:10px 4px 6px;}
+  .item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;min-height:56px;
+       padding:12px 12px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);
+       background:var(--bg);color:var(--ink);font-size:17px;line-height:1.4;}
+  .item .n{flex:0 0 28px;color:var(--soft);font-variant-numeric:tabular-nums;font-weight:700;padding-top:1px;}
+  .item .tx{flex:1;min-width:0;}
+  .item .tx small{display:block;color:var(--soft);font-size:14px;margin-top:3px;}
+  .item.cur{border-color:var(--accent);background:#24200f;}
+  .item.cur .n{color:var(--accent);}
+  .item:active{background:#2a2a2a;}
+  .msg{padding:8px 16px;color:var(--accent);font-size:16px;min-height:24px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>실화 사연 듣기</h1>
+  <span class="count" id="count"></span>
+</header>
+<div class="crit">최신순 정렬 · 2026년 12월 최신 편 가운데 <b>좋아요가 많은 순</b>으로 고른 10편 (2026.12.20 확인)</div>
+
+<div class="listen">
+  <a id="listenLink" href="https://www.youtube.com/watch_videos?video_ids=1k0G1VCQx2c,aVvghDS7Ibg,CRzS9GthhKo,6di0EiLCjX0,tmlFXFodpkc,DE61K81GP7g,uVr21319fgE,b5WOckExV8U,AGCO_a3SrUk,NCVf0cYLWLs" rel="noopener">🎧 소리로 이어 듣기 (10편)</a>
+  <p>이 단추를 누르면 유튜브에서 10편이 차례로 이어집니다. 화면을 꺼도 소리는 계속 나요.</p>
+</div>
+<div class="player-wrap"><div id="player"></div></div>
+<div class="now">
+  <span class="ch" id="ch"></span>
+  <h2 id="title"></h2>
+  <div class="meta" id="meta"></div>
+</div>
+<div class="mode"><button id="mode" type="button">🔁 이 편 계속 반복</button></div>
+<div class="controls">
+  <button id="prev" type="button">◀ 이전</button>
+  <button id="next" type="button">다음 ▶</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="hint" id="hint">한 편이 끝나면 같은 편이 처음부터 다시 재생됩니다.</div>
+
+<div class="list" id="list"></div>
+
+<script>
+var ITEMS = [{"id": "1k0G1VCQx2c", "t": "남편이 내 절친이랑 바람을 펴 이혼한다하니 시아버지 생신 차리란 시모 \"이혼하더라도 생신상은 차려주고 이혼해야지\" 다음날 온 시댁이 박살났습니다", "c": "사연튜브 · 사연라디오", "d": "2026-12-18", "l": 1410, "v": 54057}, {"id": "aVvghDS7Ibg", "t": "아들 결혼 일주일 전 미국에 보낸 청첩장, 5분 만에 걸려 온 동서의 전화 \"형님, 지금 당장 이 주소로 가요!\" \"동서! 무슨 일이야?\" 동서가 준 주소로 급히 간 순간 막장구경", "c": "사연속으로", "d": "2026-12-16", "l": 1506, "v": 105518}, {"id": "CRzS9GthhKo", "t": "오빠 장례식날 남편이 해외에 있어 참석못했는데 \"민선아 아까 니남편 봤는데\" 조문객인 중학교 친구 한마디에 상상도 못할 광경을 목격하는데", "c": "사연튜브 · 사연라디오", "d": "2026-12-16", "l": 1491, "v": 65651}, {"id": "6di0EiLCjX0", "t": "34살에 과부되서 아들과 딸을 결혼까지 시켰더니 내가 말기암 걸리자 \"엄마 저희가 한가한줄 알아요? 임종때 갈게요\" 마지막 복수를 시작했습니다", "c": "사연튜브 · 사연라디오", "d": "2026-12-15", "l": 1530, "v": 54061}, {"id": "tmlFXFodpkc", "t": "상견례에서 친정이 마련한 강북 아파트를 비웃으며 강남 집을 요구하는 예비시모 변호사인 우리 아들 무시하는 거예요? 예비남편도 당연하다는 듯 고개를 끄덕이길래 상상초월한 한방을ㅋ", "c": "썰티비", "d": "2026-12-15", "l": 1475, "v": 72191}, {"id": "DE61K81GP7g", "t": "아들은 분명 해외로 신혼여행 갔는데 국내 병원에서 뜬금 연락오는데\"임대한씨 어머님 되신가요?\" 병원으로 뛰쳐간 순간 상상못할 장면이 펼쳐지는데", "c": "사연튜브 · 사연라디오", "d": "2026-12-14", "l": 1365, "v": 57467}, {"id": "uVr21319fgE", "t": "늦장가가는 아주버님 기 살려준다며 살던집 팔아 20억 신혼집 사준 시모 우리집 안방을 차지하며 눌러앉는데 갈곳 없는 엄마 모시는게 네 도리야!남편놈 말에 미친 한방을 시켜줬습니다ㅋ", "c": "썰티비", "d": "2026-12-13", "l": 1365, "v": 67455}, {"id": "b5WOckExV8U", "t": "파혼할 생각이면서 상견례에 나온 예비 시모가 비싼 음식 시키고 계산은 엄마가 하라는데 \"영광인 줄 알고 밥값 내요!\" \"그러죠 ㅎ\" 엄마가 웃는 순간 십분 후 복수가 시작되었습니다", "c": "사연속으로", "d": "2026-12-12", "l": 1840, "v": 145883}, {"id": "AGCO_a3SrUk", "t": "결혼후 살이 15킬로 빠진 딸이 걱정돼, 반찬들고 갔더니 \"말도안돼! 이게 왜 여기서 나와?\" 냉장고 속 물체를 본 순간 그대로 주저 앉았습니다", "c": "사연튜브 · 사연라디오", "d": "2026-12-12", "l": 1425, "v": 54716}, {"id": "NCVf0cYLWLs", "t": "시모가 퇴원하는 날, 아주버님과 형님 코빼기도 안 비쳐 우리 부부가 퇴원하는데 \"죽기 전 너희랑 갈 데가 있다\" 시모를 태우고 5시간을 달려 도착한 곳을 보고 경악을 하는데", "c": "사연속으로", "d": "2026-12-11", "l": 1638, "v": 87934}];
+var idx = 0;
+try {
+  var s = parseInt(localStorage.getItem('life-index') || '0', 10);
+  if (!isNaN(s) && s >= 0 && s < ITEMS.length) idx = s;
+} catch (e) {}
+var player = null, ready = false, endTimer = null;
+var repeat = false;
+try { if (localStorage.getItem('life-repeat') === '1') repeat = true; } catch (e) {}
+
+function $(id){ return document.getElementById(id); }
+
+function fmtDate(d){ return d ? d.slice(0,4) + '.' + d.slice(5,7) + '.' + d.slice(8,10) : ''; }
+
+function render(){
+  var it = ITEMS[idx];
+  $('ch').textContent = it.c;
+  $('title').textContent = it.t;
+  $('meta').textContent = '좋아요 ' + Number(it.l||0).toLocaleString('ko-KR') + ' · 조회 ' + Number(it.v||0).toLocaleString('ko-KR') + ' · ' + fmtDate(it.d);
+  $('count').textContent = (idx+1) + ' / ' + ITEMS.length;
+  $('prev').disabled = (idx === 0);
+  $('next').disabled = (idx === ITEMS.length - 1);
+  var l = $('list'); l.innerHTML = '';
+  var h = document.createElement('h3');
+  h.textContent = '목록 — 좋아요 많은 순으로 고른 10편 (최신순 · 누르면 그 편부터 이어서 재생돼요)';
+  l.appendChild(h);
+  for (var i = 0; i < ITEMS.length; i++){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'item' + (i === idx ? ' cur' : '');
+    b.dataset.i = i;
+    var n = document.createElement('span'); n.className='n'; n.textContent = (i+1) + '.';
+    var tx = document.createElement('span'); tx.className='tx';
+    tx.textContent = ITEMS[i].t;
+    var sm = document.createElement('small');
+    sm.textContent = ITEMS[i].c + ' · 좋아요 ' + Number(ITEMS[i].l||0).toLocaleString('ko-KR') + ' · ' + fmtDate(ITEMS[i].d);
+    tx.appendChild(sm);
+    b.appendChild(n); b.appendChild(tx);
+    b.addEventListener('click', (function(k){ return function(){ go(k, true); }; })(i));
+    l.appendChild(b);
+  }
+  try { localStorage.setItem('life-index', String(idx)); } catch (e) {}
+  var cur = l.querySelector('.item.cur');
+  if (cur && cur.scrollIntoView && window.scrollY > 120) {
+    cur.scrollIntoView({block:'nearest'});
+  }
+}
+
+function go(i, andPlay){
+  if (i < 0 || i >= ITEMS.length) return;
+  idx = i;
+  clearTimeout(endTimer);
+  render();
+  if (!player) return;
+  if (andPlay) {
+    player.loadVideoById(ITEMS[idx].id);
+    $('msg').textContent = '';
+  } else if (player.cueVideoById) {
+    player.cueVideoById(ITEMS[idx].id);
+  }
+}
+
+function paintMode(){
+  var b = $('mode');
+  if (repeat) {
+    b.className = 'on';
+    b.textContent = '🔁 이 편 계속 반복';
+    $('hint').textContent = '한 편이 끝나면 같은 편이 처음부터 다시 재생됩니다.';
+  } else {
+    b.className = '';
+    b.textContent = '🔁 이 편 계속 반복';
+    $('hint').textContent = '한 편이 끝나면 다음 편이 저절로 이어집니다.';
+  }
+}
+
+function replayThis(){
+  if (!player) return;
+  $('msg').textContent = '';
+  if (player.seekTo) { player.seekTo(0, true); }
+  if (player.playVideo) { player.playVideo(); }
+}
+
+function nextAuto(){
+  if (idx < ITEMS.length - 1) { go(idx + 1, true); }
+  else { $('msg').textContent = '마지막 편이에요. 처음부터 다시 들으시려면 목록에서 골라 주세요.'; }
+}
+
+function onYouTubeIframeAPIReady(){
+  player = new YT.Player('player', {
+    width: '100', height: '100',
+    videoId: ITEMS[idx].id,
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 },
+    events: {
+      onReady: function(){ ready = true; },
+      onStateChange: function(ev){
+        if (ev.data === 0) {
+          if (repeat) { endTimer = setTimeout(replayThis, 400); }
+          else { endTimer = setTimeout(nextAuto, 400); }
+        }
+      },
+      onError: function(){
+        $('msg').textContent = '이 편은 여기서 재생이 안 돼서 다음 편으로 넘어갑니다.';
+        endTimer = setTimeout(nextAuto, 1200);
+      }
+    }
+  });
+}
+
+$('mode').addEventListener('click', function(){
+  repeat = !repeat;
+  try { localStorage.setItem('life-repeat', repeat ? '1' : '0'); } catch (e) {}
+  paintMode();
+  if (!repeat) $('msg').textContent = '';
+});
+
+$('prev').addEventListener('click', function(){ if (idx > 0) go(idx - 1, true); });
+$('next').addEventListener('click', function(){ if (idx < ITEMS.length - 1) go(idx + 1, true); });
+
+render();
+paintMode();
+var tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+</script>
+</body>
+</html>
