@@ -674,7 +674,7 @@
 </footer>
 </div><!-- /viewSchedule -->
 
-<!-- 차량 점검 (여섯 대: 2000차 5537·6580 / 용인차 6850·6906·6791 / 예비차 6684) -->
+<!-- 차량 점검 (여섯 대: 이천 2대 5537·6580 / 용인 3대 6850·6906·6791 / 예비차 1대 6684) -->
 <section id="viewInspect" hidden aria-label="차량 점검">
   <header class="insp-head" id="inspHead"></header>
 
@@ -1837,9 +1837,9 @@ window.addEventListener("load", () => { if (!meName){ setTimeout(() => { try { o
       · 기존 근무표 키(shift:…, shift2612:…, me:name)는 읽지도 쓰지도 않는다.
    ══════════════════════════════════════════════════════════════ */
 const INSP_GROUPS = [
-  { title: "2000차", cars: ["5537", "6580"] },
-  { title: "용인차", cars: ["6850", "6906", "6791"] },
-  { title: "예비차", cars: ["6684"] }
+  { title: "이천 2대", cars: ["5537", "6580"] },
+  { title: "용인 3대", cars: ["6850", "6906", "6791"] },
+  { title: "예비차 1대", cars: ["6684"] }
 ];
 const INSP_CAR_GROUP = {};
 INSP_GROUPS.forEach(g => g.cars.forEach(c => { INSP_CAR_GROUP[c] = g.title; }));
@@ -1991,7 +1991,7 @@ function renderInspHome(){
     <div class="insp-sub" style="margin-top:8px">차 번호를 누르면 그 차의 점검 달력이 열립니다</div>`;
   elInspGroups.innerHTML = INSP_GROUPS.map(g => `
     <div class="insp-group">
-      <div class="insp-group-t">${g.title}<span class="insp-group-n">${g.cars.length}대</span></div>
+      <div class="insp-group-t">${g.title}</div>
       ${g.cars.map(car => `
         <button type="button" class="car-btn" data-car="${car}" aria-label="${car}호 점검 달력 열기">
           <span class="car-no num">${car}</span>
