@@ -1,0 +1,1811 @@
+{
+ "title": "광주영업소 근무표 (2027년 1월)",
+ "month": "2027-01",
+ "sourcePhoto": "attachments/2026-12-21/18237-c0f8e483e00a488cbf471d3993b2c3c8.jpg",
+ "sourceNote": "2027년 01월 일일 휴무 계획 및 근무 현황 (표 사진 1장, 1817×930, 표 제목에 \"(배차는 사정에 따라 변경 될수 있습니다)\"). 칸에는 출발 시각과 차량번호만 적혀 있고 날짜 칸마다 노선명은 없음. 1일 금요일 ~ 31일 일요일.",
+ "columns": {
+  "route": {
+   "header": "노선",
+   "text": "광주안전운전",
+   "note": "노선 칸은 9명 전체가 세로로 합쳐진 한 칸이며 '광주안전운전'으로 읽힘(2026년 12월 표와 같은 표기). 날짜 칸에는 노선 표기가 없어 앱의 날짜 칸에는 넣지 않음."
+  },
+  "team": {
+   "header": "조별",
+   "groups": [
+    {
+     "team": "이천",
+     "drivers": [
+      "안중구",
+      "차명훈",
+      "김병용",
+      "설옥환"
+     ],
+     "note": "사진에 세로로 '이'+'천'이 1~4번 줄에 걸쳐 합쳐져 있음"
+    },
+    {
+     "team": null,
+     "drivers": [
+      "박두석",
+      "전경석"
+     ],
+     "note": "조별 칸이 비어 있음(차량번호도 예비)"
+    },
+    {
+     "team": "용인",
+     "drivers": [
+      "최정환",
+      "고원준",
+      "양준모"
+     ],
+     "note": "사진에 세로로 '용'+'인'이 7~9번 줄에 걸쳐 합쳐져 있음"
+    }
+   ]
+  },
+  "totals": {
+   "headers": [
+    "휴무",
+    "유급",
+    "근무"
+   ],
+   "note": "유급 칸은 9명 모두 빈칸. 오른쪽 숫자는 휴무·근무 순: 13·18, 13·18, 13·18, 13·18, 12·19, 12·19, 11·18, 12·19, 13·18."
+  }
+ },
+ "specials": [
+  {
+   "driver": "최정환",
+   "day": 7,
+   "text": "위원장",
+   "mark": "yellow"
+  },
+  {
+   "driver": "최정환",
+   "day": 8,
+   "text": "방문",
+   "mark": "yellow"
+  }
+ ],
+ "nameNotes": [
+  "사진 성명 칸을 확대해 보면 1번은 '안중구'(일부 전달 메시지의 '안종구'와 다름), 2번 '차명훈', 9번 '양중모'로 보임. 앱 기존 2026년 12월 값(안중구·차명훈·양준모)을 기준으로 하라는 지시에 따라 2027-01 데이터의 이름은 앱과 같은 안중구·차명훈·양준모로 넣었고, 사진 글자 차이는 여기에 기록만 남김."
+ ],
+ "uncertain": [],
+ "notes": [
+  "못 읽은 칸은 없음. 9명×31일 칸을 확장 크롭으로 확인하고, 기사별 근무/휴/특이 일수가 표 오른쪽 숫자와 모두 일치함을 확인(최정환 7·8일 특이 2칸, 18+11+2=31).",
+  "설옥환 4일 출발 시각은 표에 '13:00'으로 적혀 있음(다른 날의 13:30·13:40과 다름) — 적힌 그대로 넣음.",
+  "28일에는 13:30 출발이 두 명(안중구 5219, 김병용 6139) 있으나 차량은 달라 중복 아님.",
+  "표에 없는 규칙(공휴일·주말 등)은 만들지 않았음. 신정(1월 1일)도 표에 별도 표시가 없어 넣지 않음.",
+  "차량이 기사의 평소 차량과 다른 칸(예: 차명훈 10일 6146, 김병용 23일 6240, 박두석 24일 6240, 양준모 3·7·8·13·23·29일 6242, 안중구 31일 6139)도 표에 적힌 그대로 넣음."
+ ],
+ "drivers": [
+  {
+   "name": "안중구",
+   "photoName": "안중구",
+   "empno": "0800304",
+   "car0": "5219",
+   "team": "이천",
+   "photoTotals": {
+    "off": 13,
+    "paid": null,
+    "work": 18
+   },
+   "computed": {
+    "work": 18,
+    "off": 13,
+    "special": 0
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 2,
+     "type": "work",
+     "time": "7:30",
+     "car": "5219"
+    },
+    {
+     "day": 3,
+     "type": "work",
+     "time": "12:40",
+     "car": "5219"
+    },
+    {
+     "day": 4,
+     "type": "work",
+     "time": "10:35",
+     "car": "5219"
+    },
+    {
+     "day": 5,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 6,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 7,
+     "type": "work",
+     "time": "10:35",
+     "car": "5219"
+    },
+    {
+     "day": 8,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 9,
+     "type": "work",
+     "time": "13:40",
+     "car": "5219"
+    },
+    {
+     "day": 10,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 11,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 12,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 13,
+     "type": "work",
+     "time": "13:30",
+     "car": "5219"
+    },
+    {
+     "day": 14,
+     "type": "work",
+     "time": "10:35",
+     "car": "5219"
+    },
+    {
+     "day": 15,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 16,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 17,
+     "type": "work",
+     "time": "10:35",
+     "car": "5219"
+    },
+    {
+     "day": 18,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 19,
+     "type": "work",
+     "time": "13:30",
+     "car": "5219"
+    },
+    {
+     "day": 20,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 21,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 22,
+     "type": "work",
+     "time": "10:35",
+     "car": "5219"
+    },
+    {
+     "day": 23,
+     "type": "work",
+     "time": "8:30",
+     "car": "5219"
+    },
+    {
+     "day": 24,
+     "type": "work",
+     "time": "13:40",
+     "car": "5219"
+    },
+    {
+     "day": 25,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 26,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 27,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 28,
+     "type": "work",
+     "time": "13:30",
+     "car": "5219"
+    },
+    {
+     "day": 29,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 30,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 31,
+     "type": "work",
+     "time": "10:35",
+     "car": "6139"
+    }
+   ]
+  },
+  {
+   "name": "차명훈",
+   "photoName": "차명훈",
+   "empno": "1000566",
+   "car0": "6240",
+   "team": "이천",
+   "photoTotals": {
+    "off": 13,
+    "paid": null,
+    "work": 18
+   },
+   "computed": {
+    "work": 18,
+    "off": 13,
+    "special": 0
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "work",
+     "time": "8:00",
+     "car": "6240"
+    },
+    {
+     "day": 2,
+     "type": "work",
+     "time": "13:40",
+     "car": "6240"
+    },
+    {
+     "day": 3,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 4,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 5,
+     "type": "work",
+     "time": "10:35",
+     "car": "6240"
+    },
+    {
+     "day": 6,
+     "type": "work",
+     "time": "8:00",
+     "car": "6240"
+    },
+    {
+     "day": 7,
+     "type": "work",
+     "time": "13:30",
+     "car": "6240"
+    },
+    {
+     "day": 8,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 9,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 10,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 11,
+     "type": "work",
+     "time": "8:00",
+     "car": "6240"
+    },
+    {
+     "day": 12,
+     "type": "work",
+     "time": "13:30",
+     "car": "6240"
+    },
+    {
+     "day": 13,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 14,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 15,
+     "type": "work",
+     "time": "10:35",
+     "car": "6240"
+    },
+    {
+     "day": 16,
+     "type": "work",
+     "time": "7:30",
+     "car": "6240"
+    },
+    {
+     "day": 17,
+     "type": "work",
+     "time": "12:40",
+     "car": "6240"
+    },
+    {
+     "day": 18,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 19,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 20,
+     "type": "work",
+     "time": "10:35",
+     "car": "6240"
+    },
+    {
+     "day": 21,
+     "type": "work",
+     "time": "8:00",
+     "car": "6240"
+    },
+    {
+     "day": 22,
+     "type": "work",
+     "time": "13:30",
+     "car": "6240"
+    },
+    {
+     "day": 23,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 24,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 25,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 26,
+     "type": "work",
+     "time": "8:00",
+     "car": "6240"
+    },
+    {
+     "day": 27,
+     "type": "work",
+     "time": "13:30",
+     "car": "6240"
+    },
+    {
+     "day": 28,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 29,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 30,
+     "type": "work",
+     "time": "10:35",
+     "car": "6240"
+    },
+    {
+     "day": 31,
+     "type": "work",
+     "time": "8:00",
+     "car": "6240"
+    }
+   ]
+  },
+  {
+   "name": "김병용",
+   "photoName": "김병용",
+   "empno": "0600153",
+   "car0": "6139",
+   "team": "이천",
+   "photoTotals": {
+    "off": 13,
+    "paid": null,
+    "work": 18
+   },
+   "computed": {
+    "work": 18,
+    "off": 13,
+    "special": 0
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "work",
+     "time": "13:30",
+     "car": "6139"
+    },
+    {
+     "day": 2,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 3,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 4,
+     "type": "work",
+     "time": "8:00",
+     "car": "6139"
+    },
+    {
+     "day": 5,
+     "type": "work",
+     "time": "13:30",
+     "car": "6139"
+    },
+    {
+     "day": 6,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 7,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 8,
+     "type": "work",
+     "time": "10:35",
+     "car": "6139"
+    },
+    {
+     "day": 9,
+     "type": "work",
+     "time": "7:30",
+     "car": "6139"
+    },
+    {
+     "day": 10,
+     "type": "work",
+     "time": "12:40",
+     "car": "6139"
+    },
+    {
+     "day": 11,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 12,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 13,
+     "type": "work",
+     "time": "10:35",
+     "car": "6139"
+    },
+    {
+     "day": 14,
+     "type": "work",
+     "time": "8:00",
+     "car": "6139"
+    },
+    {
+     "day": 15,
+     "type": "work",
+     "time": "13:30",
+     "car": "6139"
+    },
+    {
+     "day": 16,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 17,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 18,
+     "type": "work",
+     "time": "10:35",
+     "car": "6139"
+    },
+    {
+     "day": 19,
+     "type": "work",
+     "time": "8:00",
+     "car": "6139"
+    },
+    {
+     "day": 20,
+     "type": "work",
+     "time": "13:30",
+     "car": "6139"
+    },
+    {
+     "day": 21,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 22,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 23,
+     "type": "work",
+     "time": "10:35",
+     "car": "6240"
+    },
+    {
+     "day": 24,
+     "type": "work",
+     "time": "8:00",
+     "car": "6139"
+    },
+    {
+     "day": 25,
+     "type": "work",
+     "time": "13:30",
+     "car": "6139"
+    },
+    {
+     "day": 26,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 27,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 28,
+     "type": "work",
+     "time": "13:30",
+     "car": "6139"
+    },
+    {
+     "day": 29,
+     "type": "work",
+     "time": "8:00",
+     "car": "6139"
+    },
+    {
+     "day": 30,
+     "type": "work",
+     "time": "13:40",
+     "car": "6139"
+    },
+    {
+     "day": 31,
+     "type": "off",
+     "text": "휴"
+    }
+   ]
+  },
+  {
+   "name": "설옥환",
+   "photoName": "설옥환",
+   "empno": "1500252",
+   "car0": "6146",
+   "team": "이천",
+   "photoTotals": {
+    "off": 13,
+    "paid": null,
+    "work": 18
+   },
+   "computed": {
+    "work": 18,
+    "off": 13,
+    "special": 0
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 2,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 3,
+     "type": "work",
+     "time": "8:00",
+     "car": "6146"
+    },
+    {
+     "day": 4,
+     "type": "work",
+     "time": "13:00",
+     "car": "6146"
+    },
+    {
+     "day": 5,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 6,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 7,
+     "type": "work",
+     "time": "8:00",
+     "car": "6146"
+    },
+    {
+     "day": 8,
+     "type": "work",
+     "time": "13:30",
+     "car": "6146"
+    },
+    {
+     "day": 9,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 10,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 11,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 12,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 13,
+     "type": "work",
+     "time": "8:00",
+     "car": "6146"
+    },
+    {
+     "day": 14,
+     "type": "work",
+     "time": "13:30",
+     "car": "6146"
+    },
+    {
+     "day": 15,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 16,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 17,
+     "type": "work",
+     "time": "8:00",
+     "car": "6146"
+    },
+    {
+     "day": 18,
+     "type": "work",
+     "time": "13:30",
+     "car": "6146"
+    },
+    {
+     "day": 19,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 20,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 21,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 22,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 23,
+     "type": "work",
+     "time": "7:30",
+     "car": "6146"
+    },
+    {
+     "day": 24,
+     "type": "work",
+     "time": "12:40",
+     "car": "6146"
+    },
+    {
+     "day": 25,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 26,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 27,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 28,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 29,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 30,
+     "type": "work",
+     "time": "8:30",
+     "car": "6146"
+    },
+    {
+     "day": 31,
+     "type": "work",
+     "time": "13:40",
+     "car": "6146"
+    }
+   ]
+  },
+  {
+   "name": "박두석",
+   "photoName": "박두석",
+   "empno": "1301120",
+   "car0": "예비",
+   "team": "",
+   "photoTotals": {
+    "off": 12,
+    "paid": null,
+    "work": 19
+   },
+   "computed": {
+    "work": 19,
+    "off": 12,
+    "special": 0
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "work",
+     "time": "10:35",
+     "car": "5219"
+    },
+    {
+     "day": 2,
+     "type": "work",
+     "time": "8:30",
+     "car": "6139"
+    },
+    {
+     "day": 3,
+     "type": "work",
+     "time": "13:40",
+     "car": "6139"
+    },
+    {
+     "day": 4,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 5,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 6,
+     "type": "work",
+     "time": "10:35",
+     "car": "6139"
+    },
+    {
+     "day": 7,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 8,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 9,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 10,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 11,
+     "type": "work",
+     "time": "13:30",
+     "car": "5219"
+    },
+    {
+     "day": 12,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 13,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 14,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 15,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 16,
+     "type": "work",
+     "time": "8:30",
+     "car": "6139"
+    },
+    {
+     "day": 17,
+     "type": "work",
+     "time": "13:40",
+     "car": "6139"
+    },
+    {
+     "day": 18,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 19,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 20,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 21,
+     "type": "work",
+     "time": "10:35",
+     "car": "6139"
+    },
+    {
+     "day": 22,
+     "type": "work",
+     "time": "8:00",
+     "car": "6139"
+    },
+    {
+     "day": 23,
+     "type": "work",
+     "time": "13:40",
+     "car": "6139"
+    },
+    {
+     "day": 24,
+     "type": "work",
+     "time": "10:35",
+     "car": "6240"
+    },
+    {
+     "day": 25,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 26,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 27,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 28,
+     "type": "work",
+     "time": "8:00",
+     "car": "6146"
+    },
+    {
+     "day": 29,
+     "type": "work",
+     "time": "13:30",
+     "car": "6146"
+    },
+    {
+     "day": 30,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 31,
+     "type": "off",
+     "text": "휴"
+    }
+   ]
+  },
+  {
+   "name": "전경석",
+   "photoName": "전경석",
+   "empno": "2502074",
+   "car0": "예비",
+   "team": "",
+   "photoTotals": {
+    "off": 12,
+    "paid": null,
+    "work": 19
+   },
+   "computed": {
+    "work": 19,
+    "off": 12,
+    "special": 0
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 2,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 3,
+     "type": "work",
+     "time": "10:35",
+     "car": "6240"
+    },
+    {
+     "day": 4,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 5,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 6,
+     "type": "work",
+     "time": "13:30",
+     "car": "5219"
+    },
+    {
+     "day": 7,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 8,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 9,
+     "type": "work",
+     "time": "8:30",
+     "car": "6240"
+    },
+    {
+     "day": 10,
+     "type": "work",
+     "time": "13:40",
+     "car": "6240"
+    },
+    {
+     "day": 11,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 12,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 13,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 14,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 15,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 16,
+     "type": "work",
+     "time": "13:40",
+     "car": "5219"
+    },
+    {
+     "day": 17,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 18,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 19,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 20,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 21,
+     "type": "work",
+     "time": "13:30",
+     "car": "5219"
+    },
+    {
+     "day": 22,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 23,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 24,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 25,
+     "type": "work",
+     "time": "8:00",
+     "car": "5219"
+    },
+    {
+     "day": 26,
+     "type": "work",
+     "time": "13:30",
+     "car": "5219"
+    },
+    {
+     "day": 27,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 28,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 29,
+     "type": "work",
+     "time": "10:35",
+     "car": "5219"
+    },
+    {
+     "day": 30,
+     "type": "work",
+     "time": "7:30",
+     "car": "5219"
+    },
+    {
+     "day": 31,
+     "type": "work",
+     "time": "12:40",
+     "car": "5219"
+    }
+   ]
+  },
+  {
+   "name": "최정환",
+   "photoName": "최정환",
+   "empno": "1000679",
+   "car0": "6242",
+   "team": "용인",
+   "photoTotals": {
+    "off": 11,
+    "paid": null,
+    "work": 18
+   },
+   "computed": {
+    "work": 18,
+    "off": 11,
+    "special": 2
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 2,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 3,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 4,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 5,
+     "type": "work",
+     "time": "7:10",
+     "car": "6242"
+    },
+    {
+     "day": 6,
+     "type": "work",
+     "time": "13:10",
+     "car": "6242"
+    },
+    {
+     "day": 7,
+     "type": "special",
+     "text": "위원장"
+    },
+    {
+     "day": 8,
+     "type": "special",
+     "text": "방문"
+    },
+    {
+     "day": 9,
+     "type": "work",
+     "time": "7:10",
+     "car": "6242"
+    },
+    {
+     "day": 10,
+     "type": "work",
+     "time": "13:10",
+     "car": "6242"
+    },
+    {
+     "day": 11,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 12,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 13,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 14,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 15,
+     "type": "work",
+     "time": "7:10",
+     "car": "6242"
+    },
+    {
+     "day": 16,
+     "type": "work",
+     "time": "13:10",
+     "car": "6242"
+    },
+    {
+     "day": 17,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 18,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 19,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 20,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 21,
+     "type": "work",
+     "time": "7:10",
+     "car": "6242"
+    },
+    {
+     "day": 22,
+     "type": "work",
+     "time": "13:10",
+     "car": "6242"
+    },
+    {
+     "day": 23,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 24,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 25,
+     "type": "work",
+     "time": "7:10",
+     "car": "6242"
+    },
+    {
+     "day": 26,
+     "type": "work",
+     "time": "13:10",
+     "car": "6242"
+    },
+    {
+     "day": 27,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 28,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 29,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 30,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 31,
+     "type": "work",
+     "time": "7:10",
+     "car": "6242"
+    }
+   ]
+  },
+  {
+   "name": "고원준",
+   "photoName": "고원준",
+   "empno": "1901171",
+   "car0": "6037",
+   "team": "용인",
+   "photoTotals": {
+    "off": 12,
+    "paid": null,
+    "work": 19
+   },
+   "computed": {
+    "work": 19,
+    "off": 12,
+    "special": 0
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 2,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 3,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 4,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 5,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 6,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 7,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 8,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 9,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 10,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 11,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 12,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 13,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 14,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 15,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 16,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 17,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 18,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 19,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 20,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 21,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 22,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 23,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 24,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 25,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 26,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 27,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 28,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 29,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 30,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 31,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    }
+   ]
+  },
+  {
+   "name": "양준모",
+   "photoName": "양중모",
+   "empno": "1000695",
+   "car0": "예비",
+   "team": "용인",
+   "photoTotals": {
+    "off": 13,
+    "paid": null,
+    "work": 18
+   },
+   "computed": {
+    "work": 18,
+    "off": 13,
+    "special": 0
+   },
+   "days": [
+    {
+     "day": 1,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 2,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 3,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 4,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 5,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 6,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 7,
+     "type": "work",
+     "time": "7:10",
+     "car": "6242"
+    },
+    {
+     "day": 8,
+     "type": "work",
+     "time": "13:10",
+     "car": "6242"
+    },
+    {
+     "day": 9,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 10,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 11,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 12,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 13,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 14,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 15,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 16,
+     "type": "work",
+     "time": "10:35",
+     "car": "6146"
+    },
+    {
+     "day": 17,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 18,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 19,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 20,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 21,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 22,
+     "type": "work",
+     "time": "9:50",
+     "car": "6037"
+    },
+    {
+     "day": 23,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 24,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 25,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 26,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 27,
+     "type": "work",
+     "time": "7:10",
+     "car": "6037"
+    },
+    {
+     "day": 28,
+     "type": "work",
+     "time": "13:10",
+     "car": "6037"
+    },
+    {
+     "day": 29,
+     "type": "work",
+     "time": "9:50",
+     "car": "6242"
+    },
+    {
+     "day": 30,
+     "type": "off",
+     "text": "휴"
+    },
+    {
+     "day": 31,
+     "type": "off",
+     "text": "휴"
+    }
+   ]
+  }
+ ]
+}

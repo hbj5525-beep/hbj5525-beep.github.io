@@ -461,9 +461,194 @@
     .rcar{font-size:15px}
     h1{font-size:25px}
   }
+
+  /* ── 달 탭 줄 옆 '차량 점검' 탭 (항상 보이게 오른쪽 고정) ── */
+  .month-tab-row{display:flex;align-items:stretch;gap:6px;margin-top:11px}
+  .month-tab-row .month-tabs{margin-top:0;flex:1 1 auto;min-width:0}
+  .mtab-inspect{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    min-height:46px;padding:0 13px;border-radius:12px;border:1.5px solid #fde68a;
+    background:#fbbf24;color:#3b1a00;font-family:inherit;font-size:16px;font-weight:900;
+    letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+  .mtab-inspect:active{filter:brightness(.95)}
+  .mtab-inspect:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+  /* 차량 점검 화면 안의 탭 줄 (근무표 | 차량 점검) */
+  .insp-tabs{display:flex;align-items:stretch;gap:6px}
+  .insp-tab{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    min-height:44px;padding:0 15px;border-radius:12px;border:1.5px solid rgba(255,255,255,.26);
+    background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-size:15px;font-weight:700;
+    letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
+  }
+  .insp-tab:active{background:rgba(255,255,255,.28)}
+  .insp-tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .insp-tab.on{
+    min-height:46px;border-color:#fde68a;background:#fbbf24;color:#3b1a00;
+    font-size:16px;font-weight:900;letter-spacing:-.02em;box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+
+  /* ── 차량 점검 화면 ── */
+  #viewInspect{min-height:60vh}
+  .insp-head{
+    background:linear-gradient(135deg,#1b4f9c,#163b73);color:#fff;
+    padding:16px 18px 12px;border-radius:0 0 22px 22px;box-shadow:var(--shadow);
+  }
+  .insp-sub{font-size:13px;opacity:.85;margin-top:2px}
+  .insp-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .insp-back{
+    flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:99px;border:0;
+    background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-size:15px;font-weight:700;
+    cursor:pointer;
+  }
+  .insp-back:active{background:rgba(255,255,255,.32)}
+  .insp-back:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .insp-car-title{font-family:"Do Hyeon",Pretendard,sans-serif;font-size:30px;line-height:1.1;letter-spacing:.01em}
+  .insp-car-title .num{font-family:"JetBrains Mono",Pretendard,monospace}
+  .insp-group-chip{
+    margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:99px;
+    background:rgba(255,255,255,.16);white-space:nowrap;
+  }
+  .insp-head .mnav{width:44px;height:44px;font-size:16px}
+  .insp-head h1{font-size:24px}
+  .insp-head .month-nav{margin-top:6px}
+
+  .insp-group{
+    background:var(--card);margin:10px 12px 0;border-radius:18px;padding:9px 12px 11px;
+    box-shadow:var(--shadow);
+  }
+  .insp-group-t{
+    display:flex;align-items:baseline;gap:7px;
+    font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em;margin:0 3px 2px;
+  }
+  .insp-group-n{font-size:12px;font-weight:700;color:var(--soft)}
+  .car-btn{
+    width:100%;min-height:60px;margin-top:6px;padding:5px 12px;border-radius:14px;
+    border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
+    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;
+    font-family:inherit;cursor:pointer;text-align:left;transition:transform .1s, filter .1s;
+  }
+  .car-btn:active{transform:scale(.98);filter:brightness(.96)}
+  .car-btn:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+  .car-no{font-size:32px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+  .car-info{
+    justify-self:end;display:flex;align-items:baseline;gap:5px;min-width:0;
+    font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;
+  }
+  .car-info .car-dot{opacity:.5}
+  .car-info.today-row{align-items:center;gap:6px}
+  .car-info .car-who{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .car-info.fresh{color:var(--work)}
+  .car-info.warn{color:#c2410c}
+  .car-info.old{color:var(--off)}
+  .car-info.none{color:var(--soft);font-weight:700;font-size:14px}
+  .car-today{
+    justify-self:end;display:inline-block;background:var(--today-ring);color:#fff;
+    font-size:14.5px;font-weight:800;padding:4px 11px;border-radius:99px;white-space:nowrap;
+  }
+  .car-chev{font-size:24px;font-weight:700;line-height:1;color:var(--soft);opacity:.7}
+
+  .insp-card{
+    background:var(--card);margin:12px 12px 0;border-radius:18px;padding:11px 12px 13px;
+    box-shadow:var(--shadow);
+  }
+  .insp-card-t{
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+    font-size:15.5px;font-weight:800;margin:0 2px 8px;
+  }
+  .insp-card-t .c{font-size:12.5px;font-weight:700;color:var(--soft);white-space:nowrap}
+  .insp-cal .weekdays{padding-bottom:7px}
+  .icell{
+    min-width:0;min-height:60px;border-radius:11px;padding:5px 3px 4px;
+    border:1.5px solid transparent;background:var(--bg);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    color:var(--ink);font-family:inherit;
+  }
+  .icell.empty{background:transparent;cursor:default}
+  .icell .ic-day{font-size:14px;font-weight:700;line-height:1;align-self:flex-start;padding-left:3px}
+  .icell.sun .ic-day{color:var(--off)}
+  .icell.sat .ic-day{color:var(--work)}
+  .icell.has{background:var(--work-bg);border-color:var(--work)}
+  .icell.has .ic-day{color:var(--work)}
+  .icell.today{border-color:var(--today-ring);box-shadow:0 0 0 1px var(--today-ring) inset}
+  .icell.selected{outline:2px solid var(--ink);outline-offset:-1px}
+  .ic-mark{font-size:9.5px;font-weight:800;color:var(--work);line-height:1.15;margin-bottom:6px;white-space:nowrap;letter-spacing:-.03em}
+  .icell:active{filter:brightness(.95)}
+
+  .insp-rec{border-top:1px solid var(--line);padding:10px 2px 4px}
+  .insp-rec:first-child{border-top:0;padding-top:2px}
+  .insp-rec-d{font-size:14.5px;font-weight:800;color:var(--work);line-height:1.35;word-break:keep-all}
+  .insp-rec-d .w{color:var(--ink);font-weight:700}
+  .insp-rec-t{
+    margin-top:4px;font-size:15.5px;font-weight:500;line-height:1.6;color:var(--ink);
+    white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  }
+  .insp-empty{padding:14px 4px 8px;text-align:center;font-size:14.5px;font-weight:600;color:var(--soft)}
+
+  .insp-edit-date{font-size:15.5px;font-weight:800;color:var(--ink);margin:0 2px 4px}
+  .insp-edit-date .today-tag{
+    display:inline-block;margin-left:5px;font-size:11.5px;font-weight:800;
+    background:var(--today-ring);color:#fff;padding:1px 8px;border-radius:99px;vertical-align:middle;
+  }
+  .insp-lbl{display:block;font-size:12.5px;font-weight:700;color:var(--soft);margin:9px 2px 5px}
+  .insp-lbl .h{font-weight:600}
+  .who-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .who-chip{
+    min-height:46px;padding:0 4px;border-radius:99px;border:1.5px solid var(--line);
+    background:var(--bg);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;
+    letter-spacing:-.02em;cursor:pointer;white-space:nowrap;
+  }
+  .who-chip.on{background:var(--work);border-color:var(--work);color:#fff}
+  .who-chip:active{filter:brightness(.95)}
+  .who-chip:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+  .insp-who{
+    width:100%;min-height:50px;padding:9px 12px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
+    font-family:inherit;font-size:17px;font-weight:700;outline:none;
+  }
+  .insp-who:focus{border-color:var(--work)}
+  .insp-text{
+    width:100%;min-height:120px;padding:11px 12px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
+    font-family:inherit;font-size:17px;line-height:1.6;outline:none;resize:vertical;
+  }
+  .insp-text:focus{border-color:var(--work)}
+  .insp-save{
+    width:100%;min-height:56px;margin-top:10px;border:0;border-radius:14px;
+    background:var(--work);color:#fff;font-family:inherit;font-size:20px;font-weight:800;
+    cursor:pointer;letter-spacing:.02em;
+  }
+  .insp-save:active{filter:brightness(.94)}
+  .insp-save:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .insp-del{
+    width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;
+    background:var(--off-bg);color:var(--off);font-family:inherit;font-size:15px;font-weight:700;
+    cursor:pointer;
+  }
+  .insp-msg{min-height:20px;margin:8px 2px 0;font-size:14px;font-weight:700;color:var(--soft)}
+  .insp-msg.ok{color:var(--work)}
+  .insp-msg.err{color:var(--off)}
+  @media (prefers-color-scheme: dark){
+    .who-chip.on{color:#0b1b33}
+    .car-today,.insp-edit-date .today-tag{color:#3b1a00}
+    .car-info.warn{color:#fdba74}
+  }
+  @media (min-width:600px){
+    .who-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+    .icell{min-height:70px}
+  }
+  @media (max-height:720px){
+    .insp-head{padding:12px 18px 10px}
+    .insp-group{margin-top:8px;padding:7px 12px 9px}
+    .car-btn{min-height:54px;margin-top:5px}
+    .car-no{font-size:29px}
+  }
 </style>
 </head>
 <body>
+<div id="viewSchedule">
 <header>
   <div class="top-row">
     <div class="kicker">광주영업소 근무표</div>
@@ -477,7 +662,10 @@
     </div>
     <button type="button" class="mnav" id="mNext" aria-label="다음 달 보기">▶</button>
   </div>
-  <div class="month-tabs" id="monthTabs" aria-label="달 고르기"></div>
+  <div class="month-tab-row">
+    <div class="month-tabs" id="monthTabs" aria-label="달 고르기"></div>
+    <button type="button" class="mtab-inspect" id="tabInspect" aria-label="차량 점검 열기">차량 점검</button>
+  </div>
   <div class="focus-box" id="focusBox"></div>
 </header>
 
@@ -501,6 +689,46 @@
   <span id="footMid">기사 이름을 누르면 그 사람이 '나'로 바뀌고, 화면도 그 사람 기준으로 바뀝니다.</span><br>
   <span id="footBot">수정 버튼으로 내 근무나 메모를 바꿀 수 있어요.</span>
 </footer>
+</div><!-- /viewSchedule -->
+
+<!-- 차량 점검 (여섯 대: 이천 4대 5219·6240·6139·6146 / 용인 2대 6242·6037) -->
+<section id="viewInspect" hidden aria-label="차량 점검">
+  <header class="insp-head" id="inspHead"></header>
+
+  <div class="insp-body" id="inspHome">
+    <div id="inspGroups"></div>
+  </div>
+
+  <div class="insp-body" id="inspCar" hidden>
+    <div class="insp-card insp-cal">
+      <div class="weekdays">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="grid" id="inspGrid"></div>
+    </div>
+
+    <div class="insp-card">
+      <div class="insp-card-t"><span id="inspRecTitle">점검 기록</span><span class="c" id="inspRecCount"></span></div>
+      <div id="inspRecords"></div>
+    </div>
+
+    <div class="insp-card insp-edit" id="inspEdit">
+      <div class="insp-card-t"><span>검차완료 및 점검내용 적기</span></div>
+      <div class="insp-edit-date" id="inspEditDate"></div>
+
+      <label class="insp-lbl" for="inspWho">점검자 <span class="h">(이름을 누르면 검차완료로 자동 저장됩니다)</span></label>
+      <div class="who-grid" id="inspWhoChips"></div>
+      <input type="text" class="insp-who" id="inspWho" placeholder="점검자 이름" autocomplete="off" style="margin-top:8px">
+
+      <label class="insp-lbl" for="inspText">점검 내용</label>
+      <textarea class="insp-text" id="inspText" rows="4" placeholder="예: 엔진오일 교환, 타이어 공기압 점검, 브레이크 패드 확인"></textarea>
+
+      <div class="insp-msg" id="inspMsg" role="status" aria-live="polite"></div>
+      <button type="button" class="insp-save" id="inspSave">저장</button>
+      <button type="button" class="insp-del" id="inspDel" hidden>이 날 기록 지우기</button>
+    </div>
+  </div>
+</section>
 
 <div class="backdrop" id="backdrop">
   <div class="modal">
@@ -649,6 +877,103 @@ const ROSTER = [
   ]}
 ];
 
+/* ── 2027년 1월: 2027년 1월 광주영업소 배차표 사진(2026-12-21)에서 옮긴 값 ──
+   표 사진: attachments/2026-12-21/18237-c0f8e483e00a488cbf471d3993b2c3c8.jpg
+   노선 칸은 9명 전체가 합쳐진 한 칸에 세로로 "광주안전운전", 조별 칸은 이천(1~4번)·빈칸(5~6번)·용인(7~9번).
+   최정환 7일 "위원장"·8일 "방문"은 노란 칸(특이). 오른쪽 숫자(휴무/유급/근무)는 13·18, 13·18, 13·18, 13·18, 12·19, 12·19, 11·18, 12·19, 13·18. */
+const ROSTER_2027_01 = [
+  {name:"안중구", empno:"0800304", car0:"5219", team:"이천", d:[
+    O(), W("7:30","5219"), W("12:40","5219"), W("10:35","5219"),
+    O(), O(), W("10:35","5219"), W("8:00","5219"),
+    W("13:40","5219"), O(), O(), W("8:00","5219"),
+    W("13:30","5219"), W("10:35","5219"), O(), O(),
+    W("10:35","5219"), W("8:00","5219"), W("13:30","5219"), O(),
+    O(), W("10:35","5219"), W("8:30","5219"), W("13:40","5219"),
+    O(), O(), W("8:00","5219"), W("13:30","5219"),
+    O(), O(), W("10:35","6139")
+  ]},
+  {name:"차명훈", empno:"1000566", car0:"6240", team:"이천", d:[
+    W("8:00","6240"), W("13:40","6240"), O(), O(),
+    W("10:35","6240"), W("8:00","6240"), W("13:30","6240"), O(),
+    O(), W("10:35","6146"), W("8:00","6240"), W("13:30","6240"),
+    O(), O(), W("10:35","6240"), W("7:30","6240"),
+    W("12:40","6240"), O(), O(), W("10:35","6240"),
+    W("8:00","6240"), W("13:30","6240"), O(), O(),
+    O(), W("8:00","6240"), W("13:30","6240"), O(),
+    O(), W("10:35","6240"), W("8:00","6240")
+  ]},
+  {name:"김병용", empno:"0600153", car0:"6139", team:"이천", d:[
+    W("13:30","6139"), O(), O(), W("8:00","6139"),
+    W("13:30","6139"), O(), O(), W("10:35","6139"),
+    W("7:30","6139"), W("12:40","6139"), O(), O(),
+    W("10:35","6139"), W("8:00","6139"), W("13:30","6139"), O(),
+    O(), W("10:35","6139"), W("8:00","6139"), W("13:30","6139"),
+    O(), O(), W("10:35","6240"), W("8:00","6139"),
+    W("13:30","6139"), O(), O(), W("13:30","6139"),
+    W("8:00","6139"), W("13:40","6139"), O()
+  ]},
+  {name:"설옥환", empno:"1500252", car0:"6146", team:"이천", d:[
+    O(), W("10:35","6146"), W("8:00","6146"), W("13:00","6146"),
+    O(), O(), W("8:00","6146"), W("13:30","6146"),
+    W("10:35","6146"), O(), O(), W("10:35","6146"),
+    W("8:00","6146"), W("13:30","6146"), O(), O(),
+    W("8:00","6146"), W("13:30","6146"), W("10:35","6146"), O(),
+    O(), O(), W("7:30","6146"), W("12:40","6146"),
+    W("10:35","6146"), W("10:35","6146"), O(), O(),
+    O(), W("8:30","6146"), W("13:40","6146")
+  ]},
+  {name:"박두석", empno:"1301120", car0:"예비", team:"", d:[
+    W("10:35","5219"), W("8:30","6139"), W("13:40","6139"), O(),
+    O(), W("10:35","6139"), W("9:50","6037"), O(),
+    O(), W("8:00","5219"), W("13:30","5219"), W("9:50","6242"),
+    O(), O(), O(), W("8:30","6139"),
+    W("13:40","6139"), W("9:50","6242"), O(), O(),
+    W("10:35","6139"), W("8:00","6139"), W("13:40","6139"), W("10:35","6240"),
+    O(), O(), W("10:35","6146"), W("8:00","6146"),
+    W("13:30","6146"), W("9:50","6242"), O()
+  ]},
+  {name:"전경석", empno:"2502074", car0:"예비", team:"", d:[
+    O(), O(), W("10:35","6240"), W("9:50","6242"),
+    W("8:00","5219"), W("13:30","5219"), O(), O(),
+    W("8:30","6240"), W("13:40","6240"), W("10:35","6146"), O(),
+    O(), W("9:50","6242"), W("8:00","5219"), W("13:40","5219"),
+    O(), O(), W("9:50","6242"), W("8:00","5219"),
+    W("13:30","5219"), O(), O(), W("9:50","6242"),
+    W("8:00","5219"), W("13:30","5219"), O(), O(),
+    W("10:35","5219"), W("7:30","5219"), W("12:40","5219")
+  ]},
+  {name:"최정환", empno:"1000679", car0:"6242", team:"용인", d:[
+    W("9:50","6242"), W("9:50","6242"), O(), O(),
+    W("7:10","6242"), W("13:10","6242"), S("위원장"), S("방문"),
+    W("7:10","6242"), W("13:10","6242"), W("9:50","6242"), O(),
+    O(), O(), W("7:10","6242"), W("13:10","6242"),
+    W("9:50","6242"), O(), O(), W("9:50","6242"),
+    W("7:10","6242"), W("13:10","6242"), O(), O(),
+    W("7:10","6242"), W("13:10","6242"), W("9:50","6242"), W("9:50","6242"),
+    O(), O(), W("7:10","6242")
+  ]},
+  {name:"고원준", empno:"1901171", car0:"6037", team:"용인", d:[
+    O(), O(), W("7:10","6037"), W("13:10","6037"),
+    W("9:50","6037"), O(), O(), W("9:50","6037"),
+    W("9:50","6037"), W("9:50","6037"), O(), O(),
+    W("7:10","6037"), W("13:10","6037"), W("9:50","6037"), W("9:50","6037"),
+    O(), O(), W("7:10","6037"), W("13:10","6037"),
+    O(), O(), W("7:10","6037"), W("13:10","6037"),
+    W("9:50","6037"), W("9:50","6037"), O(), O(),
+    W("7:10","6037"), W("13:10","6037"), W("9:50","6037")
+  ]},
+  {name:"양준모", empno:"1000695", car0:"예비", team:"용인", d:[
+    W("7:10","6037"), W("13:10","6037"), W("9:50","6242"), O(),
+    O(), W("9:50","6037"), W("7:10","6242"), W("13:10","6242"),
+    O(), O(), W("7:10","6037"), W("13:10","6037"),
+    W("9:50","6242"), O(), O(), W("10:35","6146"),
+    W("7:10","6037"), W("13:10","6037"), O(), O(),
+    W("9:50","6037"), W("9:50","6037"), W("9:50","6242"), O(),
+    O(), O(), W("7:10","6037"), W("13:10","6037"),
+    W("9:50","6242"), O(), O()
+  ]}
+];
+
 /* ══════════════════════════════════════════════════════════════
    2. 달 목록 — 자료를 넣고 싶은 달은 여기에 키만 하나 더 넣으면 된다.
       키는 "YYYY-MM" 꼴이고, 그 달의 1일 요일과 마지막 날짜는
@@ -660,7 +985,8 @@ const ROSTER = [
           달력·근무일수·기사 시트가 모두 그 달 기준으로 그려진다.
    ══════════════════════════════════════════════════════════════ */
 const MONTHS = {
-  "2026-12": { roster: ROSTER }   // 2026년 12월: 배차표 사진 원본 그대로
+  "2026-12": { roster: ROSTER },   // 2026년 12월: 배차표 사진 원본 그대로
+  "2027-01": { roster: ROSTER_2027_01 }   // 2027년 1월: 배차표 사진 원본 그대로
 };
 
 const DOW = ["일","월","화","수","목","금","토"];
@@ -1332,6 +1658,433 @@ function closeMePicker(){ meBackdrop.classList.remove("show"); }
 meBackdrop.addEventListener("click", e => { if (e.target === meBackdrop) closeMePicker(); });
 /* 처음 연 사람은 자기 이름을 한 번 고르게 한다 */
 window.addEventListener("load", () => { if (!meName){ setTimeout(() => { try { openMePicker(); } catch(e){} }, 500); } });
+
+/* ══════════════════════════════════════════════════════════════
+   5. 차량 점검 탭
+      · 저장 키: insp:차번호:YYYY-MM-DD  (예: insp:5219:2026-12-21)
+      · 값: {"text":"점검 내용", "who":"안중구, 차명훈"}
+      · 근무표 저장 키(gj:shift:…, gj:me:name)는 읽지도 쓰지도 않는다.
+      · 대상 차량 6대 — 이천 4대(5219·6240·6139·6146) / 용인 2대(6242·6037).
+        예비 3명(박두석·전경석·양준모)은 고정 차가 없어 차량 점검에서 뺀다.
+   ══════════════════════════════════════════════════════════════ */
+const INSP_GROUPS = [
+  { title: "이천 4대", cars: ["5219", "6240", "6139", "6146"] },
+  { title: "용인 2대", cars: ["6242", "6037"] }
+];
+const INSP_CAR_GROUP = {};
+INSP_GROUPS.forEach(g => g.cars.forEach(c => { INSP_CAR_GROUP[c] = g.title; }));
+const INSP_PREFIX = "insp:";
+const inspKeyOf = (car, date) => `${INSP_PREFIX}${car}:${date}`;
+
+function inspEsc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function inspRead(car, date){
+  try {
+    const raw = localStorage.getItem(inspKeyOf(car, date));
+    if (!raw) return null;
+    try {
+      const o = JSON.parse(raw);
+      if (o && typeof o === "object"){
+        return { text: typeof o.text === "string" ? o.text : "",
+                 who: typeof o.who === "string" ? o.who : "" };
+      }
+    } catch(e){}
+    return { text: String(raw), who: "" };   // 문자열만 저장된 경우도 읽어 준다
+  } catch(e){ return null; }
+}
+function inspTextOf(car, date){
+  const r = inspRead(car, date);
+  return r ? (r.text || "").trim() : "";
+}
+function inspWrite(car, date, text, who){
+  try { localStorage.setItem(inspKeyOf(car, date), JSON.stringify({ text, who })); return true; }
+  catch(e){ return false; }
+}
+function inspRemove(car, date){
+  try { localStorage.removeItem(inspKeyOf(car, date)); } catch(e){}
+}
+function inspRecordsOfMonth(car, mk){
+  const out = [];
+  const head = `${INSP_PREFIX}${car}:${mk}-`;
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(head) !== 0) continue;
+      const dd = k.slice(head.length);
+      if (!/^\d{2}$/.test(dd)) continue;
+      const full = `${mk}-${dd}`;
+      const r = inspRead(car, full);
+      if (r && r.text.trim()) out.push({ date: full, day: Number(dd), text: r.text, who: r.who || "" });
+    }
+  } catch(e){}
+  out.sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
+  return out;
+}
+function inspLatestOf(car){
+  let latest = "";
+  const head = `${INSP_PREFIX}${car}:`;
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(head) !== 0) continue;
+      const date = k.slice(head.length);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+      if (date > latest && inspTextOf(car, date)) latest = date;
+    }
+  } catch(e){}
+  return latest;
+}
+
+const inspPad2 = n => String(n).padStart(2, "0");
+const inspDateStr = (y, m, d) => `${y}-${inspPad2(m)}-${inspPad2(d)}`;
+function inspParts(dateStr){
+  const a = dateStr.split("-").map(Number);
+  return { y: a[0], m: a[1], d: a[2] };
+}
+function inspDow(dateStr){
+  const p = inspParts(dateStr);
+  return DOW[new Date(p.y, p.m - 1, p.d).getDay()];
+}
+function inspLongDate(dateStr){
+  const p = inspParts(dateStr);
+  return `${p.y}년 ${p.m}월 ${p.d}일 (${inspDow(dateStr)})`;
+}
+function inspTodayStr(){
+  const t = new Date();
+  return inspDateStr(t.getFullYear(), t.getMonth() + 1, t.getDate());
+}
+function inspDaysSince(dateStr){
+  const p = inspParts(dateStr);
+  const t = new Date();
+  const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const d = new Date(p.y, p.m - 1, p.d);
+  return Math.round((today - d) / 86400000);
+}
+
+let inspView = "home";     // "home"(차량 목록) | "car"(그 차 달력)
+let inspCurCar = null;     // "5537" …
+let inspMonth = nowKey;    // "YYYY-MM"
+let inspSel = null;        // "YYYY-MM-DD"
+let inspMsgTimer = null;
+
+const elViewSchedule = document.getElementById("viewSchedule");
+const elViewInspect = document.getElementById("viewInspect");
+const elInspHead = document.getElementById("inspHead");
+const elInspHome = document.getElementById("inspHome");
+const elInspCar = document.getElementById("inspCar");
+const elInspGroups = document.getElementById("inspGroups");
+const elInspGrid = document.getElementById("inspGrid");
+const elInspRecords = document.getElementById("inspRecords");
+const elInspRecTitle = document.getElementById("inspRecTitle");
+const elInspRecCount = document.getElementById("inspRecCount");
+const elInspWhoChips = document.getElementById("inspWhoChips");
+const elInspWho = document.getElementById("inspWho");
+const elInspText = document.getElementById("inspText");
+const elInspDel = document.getElementById("inspDel");
+const elInspMsg = document.getElementById("inspMsg");
+
+/* ── 화면 전환 (근무표 달력 ↔ 차량 점검) ── */
+function showAppView(view){
+  const insp = view === "inspect";
+  elViewSchedule.hidden = insp;
+  elViewInspect.hidden = !insp;
+  if (insp) renderInsp();
+  window.scrollTo(0, 0);
+}
+const elTabInspect = document.getElementById("tabInspect");
+if (elTabInspect) elTabInspect.addEventListener("click", () => showAppView("inspect"));
+elInspHead.addEventListener("click", e => {
+  if (e.target.closest("#tabSchedule")) showAppView("schedule");
+});
+
+/* ── 첫 화면: 여섯 대 한눈에 (이천 4대 · 용인 2대) ── */
+function inspStatusHtml(car){
+  const latest = inspLatestOf(car);
+  if (!latest) return `<span class="car-info none">점검 기록 없음</span>`;
+  const rec = inspRead(car, latest);
+  const who = rec ? (rec.who || "").trim() : "";
+  const whoHtml = who ? `<span class="car-who">${inspEsc(who)}</span>` : "";
+  const days = inspDaysSince(latest);
+  if (days <= 0){
+    if (!whoHtml) return `<span class="car-today">오늘 점검</span>`;
+    return `<span class="car-info fresh today-row">${whoHtml} <span class="car-dot">·</span> <span class="car-today">오늘 점검</span></span>`;
+  }
+  const p = inspParts(latest);
+  const md = `${p.m}/${inspPad2(p.d)}`;
+  const cls = days <= 7 ? "fresh" : (days <= 29 ? "warn" : "old");
+  if (whoHtml){
+    return `<span class="car-info ${cls}"><span class="car-when num">${md}</span> <span class="car-dot">·</span> ${whoHtml}`
+         + ` <span class="car-ago">(${days}일 전)</span></span>`;
+  }
+  return `<span class="car-info ${cls}"><span class="car-when num">${md} 점검</span>`
+       + `<span class="car-dot">·</span><span class="car-ago">${days}일 전</span></span>`;
+}
+function renderInspHome(){
+  elInspHead.innerHTML = `
+    <div class="insp-tabs">
+      <button type="button" class="insp-tab" id="tabSchedule">근무표</button>
+      <span class="insp-tab on">차량 점검</span>
+    </div>
+    <div class="insp-sub" style="margin-top:8px">차 번호를 누르면 그 차의 점검 달력이 열립니다</div>`;
+  elInspGroups.innerHTML = INSP_GROUPS.map(g => `
+    <div class="insp-group">
+      ${g.title ? `<div class="insp-group-t">${g.title}</div>` : ""}
+      ${g.cars.map(car => `
+        <button type="button" class="car-btn" data-car="${car}" aria-label="${car}호 점검 달력 열기">
+          <span class="car-no num">${car}</span>
+          ${inspStatusHtml(car)}
+          <span class="car-chev" aria-hidden="true">›</span>
+        </button>`).join("")}
+    </div>`).join("");
+  elInspHome.hidden = false;
+  elInspCar.hidden = true;
+}
+
+/* ── 차 한 대: 달력 + 그 달 점검 기록 + 메모 칸 ── */
+function renderInspCarView(){
+  const group = INSP_CAR_GROUP[inspCurCar] || "";
+  elInspHead.innerHTML = `
+    <div class="insp-tabs">
+      <button type="button" class="insp-tab" id="tabSchedule">근무표</button>
+      <span class="insp-tab on">차량 점검</span>
+    </div>
+    <div class="insp-top" style="margin-top:9px">
+      <button type="button" class="insp-back" id="inspBack" aria-label="차량 목록으로 돌아가기">‹ 목록</button>
+      <div class="insp-car-title"><span class="num">${inspCurCar}</span>호</div>
+      ${group ? `<span class="insp-group-chip">${group}</span>` : ""}
+    </div>
+    <div class="month-nav">
+      <button type="button" class="mnav" id="inspPrev" aria-label="지난 달 보기">◀</button>
+      <div class="month-center"><h1 id="inspMonthLabel" class="num"></h1></div>
+      <button type="button" class="mnav" id="inspNext" aria-label="다음 달 보기">▶</button>
+    </div>`;
+  document.getElementById("inspBack").addEventListener("click", backToInspHome);
+  document.getElementById("inspPrev").addEventListener("click", () => shiftInspMonth(-1));
+  document.getElementById("inspNext").addEventListener("click", () => shiftInspMonth(+1));
+  renderInspWhoChips();
+  elInspHome.hidden = true;
+  elInspCar.hidden = false;
+  renderInspCarBody();
+}
+
+function renderInspCarBody(){
+  const ym = inspMonth.split("-").map(Number);
+  const y = ym[0], m = ym[1];
+  const lbl = document.getElementById("inspMonthLabel");
+  if (lbl) lbl.textContent = `${y}년 ${m}월`;
+
+  const recs = inspRecordsOfMonth(inspCurCar, inspMonth);
+  const byDay = {};
+  recs.forEach(r => { byDay[r.day] = r; });
+
+  const days = new Date(y, m, 0).getDate();
+  const startDow = new Date(y, m - 1, 1).getDay();
+  const today = inspTodayStr();
+  let html = `<div class="icell empty" aria-hidden="true"></div>`.repeat(startDow);
+  for (let d = 1; d <= days; d++){
+    const date = inspDateStr(y, m, d);
+    const dow = new Date(y, m - 1, d).getDay();
+    const has = !!byDay[d];
+    const cls = ["icell", dow === 0 ? "sun" : "", dow === 6 ? "sat" : "", has ? "has" : "",
+                 date === today ? "today" : "", date === inspSel ? "selected" : ""].filter(Boolean).join(" ");
+    html += `<button type="button" class="${cls}" data-date="${date}" aria-label="${m}월 ${d}일${has ? " 점검 기록 있음" : ""}${date === today ? " 오늘" : ""}">`
+         +  `<span class="ic-day num">${d}</span>`
+         +  (has ? `<span class="ic-mark">검차완료</span>` : "")
+         +  `</button>`;
+  }
+  elInspGrid.innerHTML = html;
+
+  elInspRecTitle.textContent = `${m}월 점검 기록`;
+  elInspRecCount.textContent = recs.length ? `${recs.length}건` : "";
+  elInspRecords.innerHTML = recs.length
+    ? recs.map(r => {
+        const p = inspParts(r.date);
+        const who = r.who && r.who.trim() ? `점검자 ${inspEsc(r.who.trim())}` : "점검자 없음";
+        return `<div class="insp-rec">
+          <div class="insp-rec-d">${p.m}월 ${r.day}일 (${inspDow(r.date)}) <span class="w">· ${who}</span></div>
+          <div class="insp-rec-t">${inspEsc(r.text)}</div>
+        </div>`;
+      }).join("")
+    : `<div class="insp-empty">이 달 점검 기록 없음</div>`;
+
+  renderInspEditor();
+}
+
+function renderInspEditor(){
+  const dateBox = document.getElementById("inspEditDate");
+  if (!inspCurCar || !inspSel){ dateBox.textContent = ""; return; }
+  const isTod = inspSel === inspTodayStr();
+  dateBox.innerHTML = `${inspLongDate(inspSel)}${isTod ? `<span class="today-tag">오늘</span>` : ""} 점검`;
+  const rec = inspRead(inspCurCar, inspSel);
+  const has = !!rec && (!!(rec.text || "").trim() || !!(rec.who || "").trim());
+  elInspWho.value = rec ? (rec.who || "") : "";
+  elInspText.value = rec ? (rec.text || "") : "";
+  elInspDel.hidden = !has;
+  refreshInspWhoChips();
+  setInspMsg("");
+}
+
+/* ── 점검자 이름 칩 (광주 기사 9명) ── */
+function inspPeopleNames(){
+  try {
+    if (typeof ROSTER !== "undefined" && ROSTER && ROSTER.length){
+      const names = ROSTER.map(p => p && p.name).filter(Boolean);
+      if (names.length) return names;
+    }
+  } catch(e){}
+  return ["안중구", "차명훈", "김병용", "설옥환", "박두석", "전경석", "최정환", "고원준", "양준모"];
+}
+function inspWhoList(s){
+  return String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+}
+function renderInspWhoChips(){
+  elInspWhoChips.innerHTML = inspPeopleNames().map(n =>
+    `<button type="button" class="who-chip" data-who="${inspEsc(n)}" aria-pressed="false">${inspEsc(n)}</button>`
+  ).join("");
+  refreshInspWhoChips();
+}
+function refreshInspWhoChips(){
+  const list = inspWhoList(elInspWho.value);
+  elInspWhoChips.querySelectorAll(".who-chip").forEach(b => {
+    const on = list.indexOf(b.dataset.who) > -1;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = (on ? "✓ " : "") + b.dataset.who;
+  });
+}
+const INSP_AUTO_TEXT = "검차완료";   // 이름 칩을 누르면 점검 내용 칸에 자동으로 채워지는 말
+elInspWhoChips.addEventListener("click", e => {
+  const b = e.target.closest(".who-chip");
+  if (!b) return;
+  if (!inspCurCar || !inspSel) return;
+  const name = b.dataset.who;
+  let list = inspWhoList(elInspWho.value);
+  if (list.indexOf(name) > -1) list = list.filter(x => x !== name);
+  else list.push(name);
+  elInspWho.value = list.join(", ");
+  refreshInspWhoChips();
+
+  const p = inspParts(inspSel);
+  const who = elInspWho.value.trim();
+  const curText = elInspText.value.trim();
+  const prev = inspRead(inspCurCar, inspSel);
+  const prevText = prev ? (prev.text || "").trim() : "";
+
+  if (who){
+    // 점검자가 1명 이상이면 바로 자동 저장. 내용 칸이 비어 있을 때만 '검차완료'로 채운다(적어 둔 메모는 유지).
+    let text = curText;
+    if (!text){ text = INSP_AUTO_TEXT; elInspText.value = text; }
+    if (!inspWrite(inspCurCar, inspSel, text, who)){
+      setInspMsg("저장하지 못했습니다. 저장 공간을 확인해 주세요", "err");
+      return;
+    }
+    renderInspCarBody();
+    setInspMsg(`${p.m}월 ${p.d}일 검차완료 저장됨 ✓`, "ok");
+    return;
+  }
+
+  // 마지막 이름까지 빼서 점검자가 0명이 되면 빈 기록을 새로 만들지 않는다.
+  if (curText && curText !== INSP_AUTO_TEXT){
+    // 적어 둔 메모가 있으면 점검자만 비운 채 저장
+    if (!inspWrite(inspCurCar, inspSel, curText, "")){
+      setInspMsg("저장하지 못했습니다. 저장 공간을 확인해 주세요", "err");
+      return;
+    }
+    renderInspCarBody();
+    setInspMsg(`${p.m}월 ${p.d}일 저장됨 (점검자 없음)`, "ok");
+    return;
+  }
+  if (curText === INSP_AUTO_TEXT && prev && prevText === INSP_AUTO_TEXT){
+    // 이름을 눌러 자동으로 생긴 '검차완료' 기록이면 그 선택을 되돌린다
+    inspRemove(inspCurCar, inspSel);
+    renderInspCarBody();
+    setInspMsg(`${p.m}월 ${p.d}일 검차완료를 취소했습니다`, "ok");
+    return;
+  }
+  setInspMsg("점검자를 골라 주세요", "");
+});
+elInspWho.addEventListener("input", refreshInspWhoChips);
+
+/* ── 날짜 고르기 · 달 넘기기 · 목록으로 ── */
+function openInspCar(car){
+  inspCurCar = car;
+  inspView = "car";
+  const nowStr = inspTodayStr();
+  inspMonth = nowStr.slice(0, 7);
+  inspSel = nowStr;            // 날짜를 누르지 않아도 오늘 날짜로 바로 적을 수 있다
+  renderInspCarView();
+  window.scrollTo(0, 0);
+}
+function backToInspHome(){
+  inspView = "home";
+  inspCurCar = null;
+  inspSel = null;
+  renderInspHome();
+  window.scrollTo(0, 0);
+}
+function shiftInspMonth(delta){
+  inspMonth = shiftMonthKey(inspMonth, delta);
+  const ym = inspMonth.split("-").map(Number);
+  const nowStr = inspTodayStr();
+  inspSel = (inspMonth === nowStr.slice(0, 7)) ? nowStr : inspDateStr(ym[0], ym[1], 1);
+  renderInspCarBody();
+}
+elInspGroups.addEventListener("click", e => {
+  const b = e.target.closest(".car-btn[data-car]");
+  if (!b) return;
+  openInspCar(b.dataset.car);
+});
+elInspGrid.addEventListener("click", e => {
+  const cell = e.target.closest(".icell[data-date]");
+  if (!cell) return;
+  inspSel = cell.dataset.date;
+  renderInspCarBody();
+  const ed = document.getElementById("inspEdit");
+  if (ed && ed.scrollIntoView) { try { ed.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(err){} }
+});
+
+/* ── 저장 · 지우기 ── */
+function setInspMsg(text, kind){
+  if (inspMsgTimer){ clearTimeout(inspMsgTimer); inspMsgTimer = null; }
+  elInspMsg.textContent = text || "";
+  elInspMsg.className = "insp-msg" + (kind ? " " + kind : "");
+  if (text && kind === "ok"){
+    inspMsgTimer = setTimeout(() => { elInspMsg.textContent = ""; elInspMsg.className = "insp-msg"; }, 4000);
+  }
+}
+document.getElementById("inspSave").addEventListener("click", () => {
+  if (!inspCurCar || !inspSel) return;
+  const text = elInspText.value.trim();
+  const who = elInspWho.value.trim();
+  if (!text){
+    setInspMsg("점검 내용을 먼저 적어 주세요", "err");
+    try { elInspText.focus(); } catch(e){}
+    return;
+  }
+  if (!inspWrite(inspCurCar, inspSel, text, who)){
+    setInspMsg("저장하지 못했습니다. 저장 공간을 확인해 주세요", "err");
+    return;
+  }
+  const p = inspParts(inspSel);
+  renderInspCarBody();
+  setInspMsg(`${p.m}월 ${p.d}일 점검 내용을 저장했습니다 ✓`, "ok");
+});
+elInspDel.addEventListener("click", () => {
+  if (!inspCurCar || !inspSel) return;
+  const p = inspParts(inspSel);
+  if (!confirm(`${p.m}월 ${p.d}일 점검 기록을 지울까요?`)) return;
+  inspRemove(inspCurCar, inspSel);
+  renderInspCarBody();
+  setInspMsg(`${p.m}월 ${p.d}일 점검 기록을 지웠습니다`, "ok");
+});
+
+function renderInsp(){
+  if (inspView === "car" && inspCurCar) renderInspCarView();
+  else renderInspHome();
+}
 
 </script>
 
