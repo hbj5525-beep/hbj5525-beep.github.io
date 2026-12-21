@@ -542,6 +542,7 @@
   .insp-card-t .c{font-size:12.5px;font-weight:700;color:var(--soft);white-space:nowrap}
   .insp-cal .weekdays{padding-bottom:7px}
   .icell{
+    position:relative;
     min-width:0;min-height:60px;border-radius:11px;padding:5px 3px 4px;
     border:1.5px solid transparent;background:var(--bg);cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:space-between;
@@ -611,6 +612,71 @@
   .insp-msg{min-height:20px;margin:8px 2px 0;font-size:14px;font-weight:700;color:var(--soft)}
   .insp-msg.ok{color:var(--work)}
   .insp-msg.err{color:var(--off)}
+
+  /* ── 점검 사진 ── */
+  .insp-photo-box{margin-top:2px}
+  .insp-photo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;flex-wrap:wrap}
+  .insp-photo-count{font-size:12.5px;font-weight:700;color:var(--soft)}
+  .insp-photo-count.full{color:#c2410c}
+  .insp-photo-note{font-size:11.5px;font-weight:600;color:var(--soft)}
+  .insp-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .insp-thumb{
+    position:relative;flex:0 0 auto;width:58px;height:58px;padding:0;border-radius:10px;
+    border:1.5px solid var(--line);background:var(--bg);overflow:hidden;cursor:pointer;
+  }
+  .insp-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+  .insp-thumb:active{filter:brightness(.92)}
+  .insp-thumb:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+  .insp-photo-empty{font-size:13px;font-weight:600;color:var(--soft);padding:7px 0 2px}
+  .insp-photo-btns{display:flex;gap:6px;margin-top:8px}
+  .insp-photo-btn{
+    position:relative;overflow:hidden;flex:1 1 0;min-width:0;min-height:50px;border-radius:12px;
+    border:1.5px solid var(--work);background:var(--work-bg);color:var(--work);
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    font-size:14.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;
+    text-align:center;line-height:1.2;padding:4px 6px;
+  }
+  .insp-photo-btn:active{filter:brightness(.94)}
+  .insp-photo-btn.off{opacity:.45;pointer-events:none}
+  .insp-photo-btn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+  .insp-photo-msg{min-height:18px;margin:6px 2px 0;font-size:13px;font-weight:700;color:var(--soft)}
+  .insp-photo-msg.ok{color:var(--work)}
+  .insp-photo-msg.err{color:var(--off)}
+  .insp-rec-pics{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .insp-rec-badge{
+    display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;
+    background:var(--work-bg);color:var(--work);border-radius:99px;padding:2px 8px;white-space:nowrap;
+  }
+  .insp-rec .insp-thumb{width:44px;height:44px;border-radius:9px}
+  .insp-rec .insp-thumbs{gap:5px}
+  .ic-pic{position:absolute;top:4px;right:5px;font-size:10px;line-height:1;opacity:.9}
+  /* 점검 사진 크게 보기 (전체 화면) */
+  #inspPhotoViewer{
+    position:fixed;inset:0;z-index:120;background:rgba(8,12,18,.96);color:#fff;
+    display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom));
+  }
+  #inspPhotoViewer[hidden]{display:none !important}
+  .pv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px}
+  .pv-count{font-size:14px;font-weight:700;opacity:.9}
+  .pv-close{
+    min-height:44px;padding:0 16px;border-radius:99px;border:0;background:rgba(255,255,255,.18);
+    color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+  }
+  .pv-stage{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;margin:8px 0}
+  .pv-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;background:#000}
+  .pv-nav{
+    position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;border:0;border-radius:12px;
+    background:rgba(0,0,0,.45);color:#fff;font-size:28px;font-weight:700;line-height:1;cursor:pointer;
+  }
+  .pv-nav[hidden]{display:none}
+  .pv-prev{left:2px}
+  .pv-next{right:2px}
+  .pv-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}
+  .pv-info{font-size:13px;font-weight:600;opacity:.85;min-width:0;line-height:1.35;word-break:keep-all}
+  .pv-del{
+    flex:0 0 auto;min-height:48px;padding:0 16px;border-radius:12px;border:0;
+    background:#7f1d1d;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+  }
   @media (prefers-color-scheme: dark){
     .who-chip.on{color:#0b1b33}
     .car-today,.insp-edit-date .today-tag{color:#3b1a00}
@@ -708,12 +774,48 @@
       <label class="insp-lbl" for="inspText">점검 내용</label>
       <textarea class="insp-text" id="inspText" rows="4" placeholder="예: 엔진오일 교환, 타이어 공기압 점검, 브레이크 패드 확인"></textarea>
 
+      <label class="insp-lbl">점검 사진 <span class="h">(최대 5장 · 이 폰에만 저장)</span></label>
+      <div class="insp-photo-box" id="inspPhotoBox">
+        <div class="insp-photo-bar">
+          <span class="insp-photo-count" id="inspPhotoCount">사진 0장 / 5장</span>
+          <span class="insp-photo-note">사진을 누르면 크게 볼 수 있어요</span>
+        </div>
+        <div class="insp-thumbs" id="inspEditThumbs"></div>
+        <div class="insp-photo-empty" id="inspPhotoEmpty">아직 붙인 사진이 없습니다</div>
+        <div class="insp-photo-btns">
+          <label class="insp-photo-btn" id="inspPhotoCamBtn" for="inspPhotoCamera">📷 사진 찍기
+            <input type="file" id="inspPhotoCamera" accept="image/*" capture="environment">
+          </label>
+          <label class="insp-photo-btn" id="inspPhotoAlbumBtn" for="inspPhotoAlbum">🖼 앨범에서 고르기
+            <input type="file" id="inspPhotoAlbum" accept="image/*" multiple>
+          </label>
+        </div>
+        <div class="insp-photo-msg" id="inspPhotoMsg" role="status" aria-live="polite"></div>
+      </div>
+
       <div class="insp-msg" id="inspMsg" role="status" aria-live="polite"></div>
       <button type="button" class="insp-save" id="inspSave">저장</button>
       <button type="button" class="insp-del" id="inspDel" hidden>이 날 기록 지우기</button>
     </div>
   </div>
 </section>
+
+<!-- 점검 사진 크게 보기 (전체 화면) -->
+<div id="inspPhotoViewer" hidden role="dialog" aria-modal="true" aria-label="점검 사진 크게 보기">
+  <div class="pv-top">
+    <span class="pv-count" id="pvCount"></span>
+    <button type="button" class="pv-close" id="pvClose">닫기</button>
+  </div>
+  <div class="pv-stage">
+    <button type="button" class="pv-nav pv-prev" id="pvPrev" aria-label="이전 사진">‹</button>
+    <img class="pv-img" id="pvImg" alt="점검 사진">
+    <button type="button" class="pv-nav pv-next" id="pvNext" aria-label="다음 사진">›</button>
+  </div>
+  <div class="pv-bottom">
+    <div class="pv-info" id="pvInfo"></div>
+    <button type="button" class="pv-del" id="pvDel">이 사진 지우기</button>
+  </div>
+</div>
 
 <div class="backdrop" id="backdrop">
   <div class="modal">
@@ -1880,6 +1982,7 @@ function inspRemove(car, date){
 }
 function inspRecordsOfMonth(car, mk){
   const out = [];
+  const seen = {};
   const head = `${INSP_PREFIX}${car}:${mk}-`;
   try {
     for (let i = 0; i < localStorage.length; i++){
@@ -1889,9 +1992,19 @@ function inspRecordsOfMonth(car, mk){
       if (!/^\d{2}$/.test(dd)) continue;
       const full = `${mk}-${dd}`;
       const r = inspRead(car, full);
-      if (r && r.text.trim()) out.push({ date: full, day: Number(dd), text: r.text, who: r.who || "" });
+      if (r && r.text.trim()){ out.push({ date: full, day: Number(dd), text: r.text, who: r.who || "" }); seen[dd] = true; }
     }
   } catch(e){}
+  // 사진만 붙어 있는 날짜도 점검 기록으로 보여 준다
+  const pdays = inspPhotoMonthDays[`${car}|${mk}`];
+  if (pdays){
+    pdays.forEach(dd => {
+      if (seen[dd]) return;
+      const full = `${mk}-${dd}`;
+      const r = inspRead(car, full);
+      out.push({ date: full, day: Number(dd), text: r ? (r.text || "") : "", who: r ? (r.who || "") : "" });
+    });
+  }
   out.sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
   return out;
 }
@@ -1907,6 +2020,8 @@ function inspLatestOf(car){
       if (date > latest && inspTextOf(car, date)) latest = date;
     }
   } catch(e){}
+  const pds = inspCarPhotoDates[car];
+  if (pds) pds.forEach(d => { if (d > latest) latest = d; });
   return latest;
 }
 
@@ -1958,6 +2073,411 @@ const elInspText = document.getElementById("inspText");
 const elInspDel = document.getElementById("inspDel");
 const elInspMsg = document.getElementById("inspMsg");
 
+/* ══════════════════════════════════════════════════════════════
+   차량 점검 사진 (IndexedDB · 이 폰 브라우저 안에만 저장)
+     · 저장 키: insp-photo:{차번호}:{YYYY-MM-DD}:{사진id}  →  { blob, w, h, ts }
+     · 넣기 전에 긴 변 1200px 이내, JPEG 품질 0.8 로 줄인다.
+     · localStorage 의 기존 점검 메모(insp:…)는 그대로 두고 함께 쓴다.
+     · 서버로 올리지 않는다. 다른 기기·사람과 공유되지 않는다.
+   ══════════════════════════════════════════════════════════════ */
+const INSP_PHOTO_DB = "jeonju-insp-photos";
+const INSP_PHOTO_STORE = "photos";
+const INSP_PHOTO_MAX = 5;
+const INSP_PHOTO_MAX_SIDE = 1200;
+const INSP_PHOTO_QUALITY = 0.8;
+const inspPhotoCache = {};        // "car|date" -> [{ id, key, blob, w, h, ts, url }]
+const inspPhotoMonthDays = {};    // "car|mk" -> Set("DD")
+const inspPhotoMonthLoaded = {};  // "car|mk" -> true
+const inspPhotoLoading = {};      // "car|mk" -> Promise
+const inspCarPhotoDates = {};     // car -> Set("YYYY-MM-DD")
+let inspPhotoDbPromise = null;
+let inspPhotoBusy = false;
+let inspPhotoMsgTimer = null;
+let inspHomePhotoBusy = false;
+let inspViewer = null;            // { car, date, idx }
+
+const elInspEditThumbs = document.getElementById("inspEditThumbs");
+const elInspPhotoEmpty = document.getElementById("inspPhotoEmpty");
+const elInspPhotoCount = document.getElementById("inspPhotoCount");
+const elInspPhotoMsg = document.getElementById("inspPhotoMsg");
+const elInspPhotoCamera = document.getElementById("inspPhotoCamera");
+const elInspPhotoAlbum = document.getElementById("inspPhotoAlbum");
+const elInspPhotoCamBtn = document.getElementById("inspPhotoCamBtn");
+const elInspPhotoAlbumBtn = document.getElementById("inspPhotoAlbumBtn");
+const elInspPhotoViewer = document.getElementById("inspPhotoViewer");
+const elPvImg = document.getElementById("pvImg");
+const elPvCount = document.getElementById("pvCount");
+const elPvInfo = document.getElementById("pvInfo");
+const elPvPrev = document.getElementById("pvPrev");
+const elPvNext = document.getElementById("pvNext");
+
+function inspPhotoDb(){
+  const idb = (typeof indexedDB !== "undefined") ? indexedDB : null;
+  if (!idb || !idb.open) return Promise.reject(new Error("no-idb"));
+  if (!inspPhotoDbPromise){
+    inspPhotoDbPromise = new Promise((resolve, reject) => {
+      let req;
+      try { req = idb.open(INSP_PHOTO_DB, 1); }
+      catch(e){ reject(e); return; }
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(INSP_PHOTO_STORE)) db.createObjectStore(INSP_PHOTO_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("idb-open"));
+    });
+    inspPhotoDbPromise.catch(() => { inspPhotoDbPromise = null; });
+  }
+  return inspPhotoDbPromise;
+}
+function inspPhotoReadRange(lower, upper, keysOnly){
+  return inspPhotoDb().then(db => new Promise((resolve, reject) => {
+    let tx;
+    try { tx = db.transaction(INSP_PHOTO_STORE, "readonly"); }
+    catch(e){ reject(e); return; }
+    const store = tx.objectStore(INSP_PHOTO_STORE);
+    const out = [];
+    let range;
+    try { range = IDBKeyRange.bound(lower, upper); }
+    catch(e){ reject(e); return; }
+    const req = store.openCursor(range);
+    req.onsuccess = () => {
+      const c = req.result;
+      if (!c){ resolve(out); return; }
+      out.push(keysOnly ? { key: c.key } : { key: c.key, val: c.value });
+      c.continue();
+    };
+    req.onerror = () => reject(req.error || new Error("idb-read"));
+    tx.onabort = () => reject(tx.error || new Error("idb-abort"));
+  }));
+}
+function inspPhotoGetMonth(car, mk){
+  return inspPhotoReadRange(`insp-photo:${car}:${mk}-`, `insp-photo:${car}:${mk}-\uffff`, false);
+}
+function inspPhotoPut(key, val){
+  return inspPhotoDb().then(db => new Promise((resolve, reject) => {
+    let tx;
+    try { tx = db.transaction(INSP_PHOTO_STORE, "readwrite"); }
+    catch(e){ reject(e); return; }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error("idb-write"));
+    tx.onabort = () => reject(tx.error || new Error("idb-abort"));
+    try { tx.objectStore(INSP_PHOTO_STORE).put(val, key); }
+    catch(e){ try { tx.abort(); } catch(_){} reject(e); }
+  }));
+}
+function inspPhotoDelete(key){
+  return inspPhotoDb().then(db => new Promise((resolve, reject) => {
+    let tx;
+    try { tx = db.transaction(INSP_PHOTO_STORE, "readwrite"); }
+    catch(e){ reject(e); return; }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error("idb-write"));
+    tx.onabort = () => reject(tx.error || new Error("idb-abort"));
+    try { tx.objectStore(INSP_PHOTO_STORE).delete(key); }
+    catch(e){ try { tx.abort(); } catch(_){} reject(e); }
+  }));
+}
+function inspPhotoErrMsg(err){
+  const name = (err && err.name) || "";
+  const msg = (err && err.message) || "";
+  if (msg === "max") return "사진은 한 기록에 5장까지 붙일 수 있습니다";
+  if (msg === "not-image" || msg === "empty") return "사진 파일만 붙일 수 있습니다";
+  if (msg === "decode" || msg === "bad-size" || msg === "encode") return "사진을 읽지 못했습니다. 다른 사진으로 해 주세요";
+  if (name === "QuotaExceededError" || /quota/i.test(name + " " + msg)) return "저장 공간이 부족해 사진을 넣지 못했습니다. 사진을 줄이거나 지우고 다시 해 주세요";
+  if (msg === "no-idb" || msg === "idb-open" || name === "SecurityError" || name === "InvalidStateError" || name === "NotFoundError") return "이 브라우저에서는 사진 저장을 쓸 수 없습니다. 사진 없이 점검 내용은 그대로 저장됩니다";
+  return "사진을 넣지 못했습니다. 잠시 뒤 다시 해 주세요";
+}
+function inspPhotoProcess(file){
+  return new Promise((resolve, reject) => {
+    if (!file){ reject(new Error("empty")); return; }
+    if (file.type && file.type.indexOf("image/") !== 0){ reject(new Error("not-image")); return; }
+    let url;
+    try { url = URL.createObjectURL(file); } catch(e){ reject(new Error("decode")); return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w0 = img.naturalWidth || img.width;
+        const h0 = img.naturalHeight || img.height;
+        if (!w0 || !h0){ URL.revokeObjectURL(url); reject(new Error("bad-size")); return; }
+        const scale = Math.min(1, INSP_PHOTO_MAX_SIDE / Math.max(w0, h0));
+        const w = Math.max(1, Math.round(w0 * scale));
+        const h = Math.max(1, Math.round(h0 * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx){ URL.revokeObjectURL(url); reject(new Error("decode")); return; }
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => {
+          try { URL.revokeObjectURL(url); } catch(e){}
+          if (!blob){ reject(new Error("encode")); return; }
+          resolve({ blob, w, h });
+        }, "image/jpeg", INSP_PHOTO_QUALITY);
+      } catch(e){ try { URL.revokeObjectURL(url); } catch(_){} reject(e); }
+    };
+    img.onerror = () => { try { URL.revokeObjectURL(url); } catch(_){} reject(new Error("decode")); };
+    img.src = url;
+  });
+}
+function inspPhotoItemsOf(car, date){
+  return inspPhotoCache[`${car}|${date}`] || [];
+}
+function inspMakePhotoItem(key, val){
+  const blob = (val && val.blob) ? val.blob : val;
+  const id = key.slice(key.lastIndexOf(":") + 1);
+  return { id, key, blob, w: val && val.w, h: val && val.h, ts: (val && val.ts) || 0, url: "" };
+}
+function inspPhotoUrl(item){
+  if (!item.url && item.blob){ try { item.url = URL.createObjectURL(item.blob); } catch(e){ item.url = ""; } }
+  return item.url;
+}
+function inspLoadMonthPhotos(car, mk){
+  const tag = `${car}|${mk}`;
+  if (inspPhotoLoading[tag]) return inspPhotoLoading[tag];
+  const p = inspPhotoGetMonth(car, mk).then(rows => {
+    const pre = `${car}|${mk}-`;
+    Object.keys(inspPhotoCache).forEach(k => {
+      if (k.indexOf(pre) !== 0) return;
+      (inspPhotoCache[k] || []).forEach(it => { try { if (it.url) URL.revokeObjectURL(it.url); } catch(e){} });
+      delete inspPhotoCache[k];
+    });
+    const days = new Set();
+    rows.forEach(r => {
+      const rest = r.key.slice(`insp-photo:${car}:`.length);   // "YYYY-MM-DD:id"
+      const date = rest.slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      const ck = `${car}|${date}`;
+      (inspPhotoCache[ck] || (inspPhotoCache[ck] = [])).push(inspMakePhotoItem(r.key, r.val));
+      days.add(date.slice(8, 10));
+    });
+    Object.keys(inspPhotoCache).forEach(k => {
+      if (k.indexOf(pre) === 0) inspPhotoCache[k].sort((a, b) => (a.ts - b.ts) || (a.id < b.id ? -1 : 1));
+    });
+    inspPhotoMonthDays[tag] = days;
+    inspPhotoMonthLoaded[tag] = true;
+    return rows.length;
+  }).catch(err => {
+    inspPhotoMonthDays[tag] = inspPhotoMonthDays[tag] || new Set();
+    inspPhotoMonthLoaded[tag] = true;
+    throw err;
+  }).finally(() => { delete inspPhotoLoading[tag]; });
+  inspPhotoLoading[tag] = p;
+  return p;
+}
+function inspLoadCarPhotoDates(car){
+  return inspPhotoReadRange(`insp-photo:${car}:`, `insp-photo:${car}:\uffff`, true).then(rows => {
+    const s = new Set();
+    const pre = `insp-photo:${car}:`;
+    rows.forEach(r => {
+      const d = r.key.slice(pre.length, pre.length + 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d)) s.add(d);
+    });
+    inspCarPhotoDates[car] = s;
+    return s.size;
+  });
+}
+function inspRefreshHomePhotoDates(){
+  if (inspHomePhotoBusy) return;
+  inspHomePhotoBusy = true;
+  const cars = [];
+  INSP_GROUPS.forEach(g => g.cars.forEach(c => cars.push(c)));
+  Promise.all(cars.map(c => inspLoadCarPhotoDates(c).catch(() => null))).then(() => {
+    inspHomePhotoBusy = false;
+    if (inspView === "home" && !elViewInspect.hidden) renderInspHome(true);
+  });
+}
+function inspRefreshMonthPhotos(){
+  if (!inspCurCar || !inspSel) return;
+  const car = inspCurCar, mk = inspMonth;
+  inspLoadMonthPhotos(car, mk).then(() => {
+    if (inspView === "car" && inspCurCar === car && inspMonth === mk) renderInspCarBody();
+  }).catch(err => {
+    if (inspView === "car" && inspCurCar === car && inspMonth === mk){
+      renderInspCarBody();
+      setInspPhotoMsg(inspPhotoErrMsg(err), "err");
+    }
+  });
+}
+function inspThumbHtml(car, date, idx, item){
+  const url = inspPhotoUrl(item);
+  return `<button type="button" class="insp-thumb" data-pv-car="${car}" data-pv-date="${date}" data-pv-idx="${idx}" aria-label="점검 사진 ${idx + 1} 크게 보기">`
+       + (url ? `<img src="${url}" alt="점검 사진 ${idx + 1}">` : "")
+       + `</button>`;
+}
+function inspRecPhotosHtml(car, date){
+  const pics = inspPhotoItemsOf(car, date);
+  if (!pics.length) return "";
+  return `<div class="insp-rec-pics">`
+       + `<span class="insp-rec-badge">📷 사진 ${pics.length}장</span>`
+       + `<div class="insp-thumbs">${pics.map((it, i) => inspThumbHtml(car, date, i, it)).join("")}</div>`
+       + `</div>`;
+}
+function setInspPhotoMsg(text, kind){
+  if (inspPhotoMsgTimer){ clearTimeout(inspPhotoMsgTimer); inspPhotoMsgTimer = null; }
+  elInspPhotoMsg.textContent = text || "";
+  elInspPhotoMsg.className = "insp-photo-msg" + (kind ? " " + kind : "");
+  if (text && kind === "ok"){
+    inspPhotoMsgTimer = setTimeout(() => { elInspPhotoMsg.textContent = ""; elInspPhotoMsg.className = "insp-photo-msg"; }, 4000);
+  }
+}
+function inspRenderPhotoButtons(count){
+  const full = count >= INSP_PHOTO_MAX;
+  const off = full || inspPhotoBusy;
+  if (elInspPhotoCamBtn) elInspPhotoCamBtn.classList.toggle("off", off);
+  if (elInspPhotoAlbumBtn) elInspPhotoAlbumBtn.classList.toggle("off", off);
+  if (elInspPhotoCamera) elInspPhotoCamera.disabled = off;
+  if (elInspPhotoAlbum) elInspPhotoAlbum.disabled = off;
+}
+function renderInspEditPhotos(){
+  if (!inspCurCar || !inspSel) return;
+  const tag = `${inspCurCar}|${inspMonth}`;
+  const loaded = !!inspPhotoMonthLoaded[tag];
+  const pics = inspPhotoItemsOf(inspCurCar, inspSel);
+  elInspPhotoCount.textContent = `사진 ${pics.length}장 / ${INSP_PHOTO_MAX}장`;
+  elInspPhotoCount.classList.toggle("full", pics.length >= INSP_PHOTO_MAX);
+  if (!loaded){
+    elInspEditThumbs.innerHTML = "";
+    elInspPhotoEmpty.hidden = false;
+    elInspPhotoEmpty.textContent = "사진 불러오는 중…";
+  } else {
+    elInspEditThumbs.innerHTML = pics.map((it, i) => inspThumbHtml(inspCurCar, inspSel, i, it)).join("");
+    elInspPhotoEmpty.hidden = pics.length > 0;
+    elInspPhotoEmpty.textContent = inspPhotoBusy ? "사진 넣는 중…" : "아직 붙인 사진이 없습니다";
+  }
+  inspRenderPhotoButtons(pics.length);
+}
+async function handleInspPhotoFiles(input){
+  if (!inspCurCar || !inspSel) return;
+  const car = inspCurCar, date = inspSel, mk = inspMonth;
+  const files = Array.from(input.files || []);
+  try { input.value = ""; } catch(e){}
+  if (!files.length) return;
+  if (inspPhotoBusy) return;
+
+  const curCount = inspPhotoItemsOf(car, date).length;
+  if (curCount >= INSP_PHOTO_MAX){
+    setInspPhotoMsg(`사진은 한 기록에 ${INSP_PHOTO_MAX}장까지 붙일 수 있습니다`, "err");
+    return;
+  }
+  const room = INSP_PHOTO_MAX - curCount;
+  const pick = files.slice(0, room);
+  const skipped = files.length - pick.length;
+
+  inspPhotoBusy = true;
+  renderInspEditPhotos();
+  let ok = 0, lastErr = null;
+  for (let i = 0; i < pick.length; i++){
+    setInspPhotoMsg(`사진 넣는 중… (${i + 1}/${pick.length})`, "");
+    try {
+      const made = await inspPhotoProcess(pick[i]);
+      const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+      const key = `insp-photo:${car}:${date}:${id}`;
+      const val = { blob: made.blob, w: made.w, h: made.h, ts: Date.now() + i };
+      await inspPhotoPut(key, val);
+      const ck = `${car}|${date}`;
+      (inspPhotoCache[ck] || (inspPhotoCache[ck] = [])).push(inspMakePhotoItem(key, val));
+      ok++;
+    } catch(err){ lastErr = err; }
+  }
+  inspPhotoBusy = false;
+
+  try { await inspLoadMonthPhotos(car, mk); } catch(e){}
+
+  if (inspView === "car" && inspCurCar === car && inspMonth === mk) renderInspCarBody();
+  if (inspView === "home") renderInspHome();
+
+  if (ok > 0){
+    let msg = `사진 ${ok}장을 붙였습니다 ✓`;
+    let kind = "ok";
+    if (lastErr){ msg = `사진 ${ok}장을 붙였고 ${pick.length - ok}장은 넣지 못했습니다 (${inspPhotoErrMsg(lastErr)})`; kind = "err"; }
+    else if (skipped > 0){ msg = `사진은 ${INSP_PHOTO_MAX}장까지라 ${ok}장만 붙였습니다`; kind = "err"; }
+    else if (inspPhotoItemsOf(car, date).length >= INSP_PHOTO_MAX){ msg = `사진 ${INSP_PHOTO_MAX}장을 다 붙였습니다 ✓`; }
+    setInspPhotoMsg(msg, kind);
+  } else if (lastErr){
+    setInspPhotoMsg(inspPhotoErrMsg(lastErr), "err");
+  }
+}
+
+/* ── 점검 사진 크게 보기 ── */
+function inspOpenViewer(car, date, idx){
+  const items = inspPhotoItemsOf(car, date);
+  if (!items.length) return;
+  inspViewer = { car, date, idx: Math.max(0, Math.min(idx, items.length - 1)) };
+  elInspPhotoViewer.hidden = false;
+  document.body.style.overflow = "hidden";
+  renderInspViewer();
+}
+function renderInspViewer(){
+  if (!inspViewer) return;
+  const { car, date } = inspViewer;
+  const items = inspPhotoItemsOf(car, date);
+  if (!items.length){ inspCloseViewer(); return; }
+  if (inspViewer.idx >= items.length) inspViewer.idx = items.length - 1;
+  const i = inspViewer.idx;
+  const it = items[i];
+  elPvImg.src = inspPhotoUrl(it);
+  elPvCount.textContent = `사진 ${i + 1} / ${items.length}`;
+  const p = inspParts(date);
+  elPvInfo.textContent = `${car}호 · ${p.m}월 ${p.d}일 (${inspDow(date)})`;
+  elPvPrev.hidden = items.length < 2;
+  elPvNext.hidden = items.length < 2;
+}
+function inspCloseViewer(){
+  inspViewer = null;
+  elInspPhotoViewer.hidden = true;
+  elPvImg.removeAttribute("src");
+  document.body.style.overflow = "";
+}
+elPvPrev.addEventListener("click", () => {
+  if (!inspViewer) return;
+  const n = inspPhotoItemsOf(inspViewer.car, inspViewer.date).length;
+  if (!n) return;
+  inspViewer.idx = (inspViewer.idx - 1 + n) % n;
+  renderInspViewer();
+});
+elPvNext.addEventListener("click", () => {
+  if (!inspViewer) return;
+  const n = inspPhotoItemsOf(inspViewer.car, inspViewer.date).length;
+  if (!n) return;
+  inspViewer.idx = (inspViewer.idx + 1) % n;
+  renderInspViewer();
+});
+document.getElementById("pvClose").addEventListener("click", inspCloseViewer);
+elInspPhotoViewer.addEventListener("click", e => { if (e.target === elInspPhotoViewer) inspCloseViewer(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && inspViewer) inspCloseViewer(); });
+document.getElementById("pvDel").addEventListener("click", async () => {
+  if (!inspViewer) return;
+  const { car, date, idx } = inspViewer;
+  const items = inspPhotoItemsOf(car, date);
+  const it = items[idx];
+  const mk = date.slice(0, 7);
+  if (!it) return;
+  const p = inspParts(date);
+  if (!confirm(`${p.m}월 ${p.d}일 점검 사진을 지울까요?`)) return;
+  try {
+    await inspPhotoDelete(it.key);
+    try { if (it.url) URL.revokeObjectURL(it.url); } catch(e){}
+    await inspLoadMonthPhotos(car, mk);
+    if (inspView === "car" && inspCurCar === car && inspMonth === mk) renderInspCarBody();
+    const left = inspPhotoItemsOf(car, date).length;
+    if (!left) inspCloseViewer();
+    else { inspViewer.idx = Math.min(idx, left - 1); renderInspViewer(); }
+  } catch(err){
+    setInspPhotoMsg(inspPhotoErrMsg(err), "err");
+  }
+});
+document.addEventListener("click", e => {
+  const t = e.target && e.target.closest ? e.target.closest(".insp-thumb[data-pv-date]") : null;
+  if (!t) return;
+  inspOpenViewer(t.dataset.pvCar, t.dataset.pvDate, Number(t.dataset.pvIdx) || 0);
+});
+[elInspPhotoCamera, elInspPhotoAlbum].forEach(inp => {
+  if (!inp) return;
+  inp.addEventListener("change", () => { handleInspPhotoFiles(inp); });
+});
+
 /* ── 화면 전환 (근무표 달력 ↔ 차량 점검) ── */
 function showAppView(view){
   const insp = view === "inspect";
@@ -1994,7 +2514,7 @@ function inspStatusHtml(car){
   return `<span class="car-info ${cls}"><span class="car-when num">${md} 점검</span>`
        + `<span class="car-dot">·</span><span class="car-ago">${days}일 전</span></span>`;
 }
-function renderInspHome(){
+function renderInspHome(fromPhotoRefresh){
   elInspHead.innerHTML = `
     <div class="insp-tabs">
       <button type="button" class="insp-tab" id="tabSchedule">근무표</button>
@@ -2013,6 +2533,7 @@ function renderInspHome(){
     </div>`).join("");
   elInspHome.hidden = false;
   elInspCar.hidden = true;
+  if (!fromPhotoRefresh && typeof inspRefreshHomePhotoDates === "function") inspRefreshHomePhotoDates();
 }
 
 /* ── 차 한 대: 달력 + 그 달 점검 기록 + 메모 칸 ── */
@@ -2060,10 +2581,12 @@ function renderInspCarBody(){
     const date = inspDateStr(y, m, d);
     const dow = new Date(y, m - 1, d).getDay();
     const has = !!byDay[d];
+    const picsN = inspPhotoItemsOf(inspCurCar, date).length;
     const cls = ["icell", dow === 0 ? "sun" : "", dow === 6 ? "sat" : "", has ? "has" : "",
                  date === today ? "today" : "", date === inspSel ? "selected" : ""].filter(Boolean).join(" ");
-    html += `<button type="button" class="${cls}" data-date="${date}" aria-label="${m}월 ${d}일${has ? " 점검 기록 있음" : ""}${date === today ? " 오늘" : ""}">`
+    html += `<button type="button" class="${cls}" data-date="${date}" aria-label="${m}월 ${d}일${has ? " 점검 기록 있음" : ""}${picsN ? ` 사진 ${picsN}장` : ""}${date === today ? " 오늘" : ""}">`
          +  `<span class="ic-day num">${d}</span>`
+         +  (picsN ? `<span class="ic-pic" aria-hidden="true">📷</span>` : "")
          +  (has ? `<span class="ic-mark">검차완료</span>` : "")
          +  `</button>`;
   }
@@ -2075,9 +2598,11 @@ function renderInspCarBody(){
     ? recs.map(r => {
         const p = inspParts(r.date);
         const who = r.who && r.who.trim() ? `점검자 ${inspEsc(r.who.trim())}` : "점검자 없음";
-        return `<div class="insp-rec">
+        const text = (r.text || "").trim();
+        return `<div class="insp-rec" data-rec-date="${r.date}">
           <div class="insp-rec-d">${p.m}월 ${r.day}일 (${inspDow(r.date)}) <span class="w">· ${who}</span></div>
-          <div class="insp-rec-t">${inspEsc(r.text)}</div>
+          ${text ? `<div class="insp-rec-t">${inspEsc(r.text)}</div>` : ""}
+          ${inspRecPhotosHtml(inspCurCar, r.date)}
         </div>`;
       }).join("")
     : `<div class="insp-empty">이 달 점검 기록 없음</div>`;
@@ -2091,12 +2616,15 @@ function renderInspEditor(){
   const isTod = inspSel === inspTodayStr();
   dateBox.innerHTML = `${inspLongDate(inspSel)}${isTod ? `<span class="today-tag">오늘</span>` : ""} 점검`;
   const rec = inspRead(inspCurCar, inspSel);
-  const has = !!rec && (!!(rec.text || "").trim() || !!(rec.who || "").trim());
+  const pics = inspPhotoItemsOf(inspCurCar, inspSel);
+  const has = (!!rec && (!!(rec.text || "").trim() || !!(rec.who || "").trim())) || pics.length > 0;
   elInspWho.value = rec ? (rec.who || "") : "";
   elInspText.value = rec ? (rec.text || "") : "";
   elInspDel.hidden = !has;
   refreshInspWhoChips();
+  renderInspEditPhotos();
   setInspMsg("");
+  setInspPhotoMsg("");
 }
 
 /* ── 점검자 이름 칩 (앱 기사 8명) ── */
@@ -2189,8 +2717,10 @@ function openInspCar(car){
   inspSel = nowStr;            // 날짜를 누르지 않아도 오늘 날짜로 바로 적을 수 있다
   renderInspCarView();
   window.scrollTo(0, 0);
+  inspRefreshMonthPhotos();
 }
 function backToInspHome(){
+  if (inspViewer) inspCloseViewer();
   inspView = "home";
   inspCurCar = null;
   inspSel = null;
@@ -2203,6 +2733,7 @@ function shiftInspMonth(delta){
   const nowStr = inspTodayStr();
   inspSel = (inspMonth === nowStr.slice(0, 7)) ? nowStr : inspDateStr(ym[0], ym[1], 1);
   renderInspCarBody();
+  inspRefreshMonthPhotos();
 }
 elInspGroups.addEventListener("click", e => {
   const b = e.target.closest(".car-btn[data-car]");
@@ -2244,12 +2775,24 @@ document.getElementById("inspSave").addEventListener("click", () => {
   renderInspCarBody();
   setInspMsg(`${p.m}월 ${p.d}일 점검 내용을 저장했습니다 ✓`, "ok");
 });
-elInspDel.addEventListener("click", () => {
+elInspDel.addEventListener("click", async () => {
   if (!inspCurCar || !inspSel) return;
-  const p = inspParts(inspSel);
-  if (!confirm(`${p.m}월 ${p.d}일 점검 기록을 지울까요?`)) return;
-  inspRemove(inspCurCar, inspSel);
-  renderInspCarBody();
+  const car = inspCurCar, date = inspSel, mk = inspMonth;
+  const p = inspParts(date);
+  const pics = inspPhotoItemsOf(car, date);
+  const ask = pics.length
+    ? `${p.m}월 ${p.d}일 점검 기록과 사진 ${pics.length}장을 지울까요?`
+    : `${p.m}월 ${p.d}일 점검 기록을 지울까요?`;
+  if (!confirm(ask)) return;
+  inspRemove(car, date);
+  if (pics.length){
+    for (const it of pics){
+      try { await inspPhotoDelete(it.key); } catch(e){ setInspPhotoMsg(inspPhotoErrMsg(e), "err"); }
+      try { if (it.url) URL.revokeObjectURL(it.url); } catch(e){}
+    }
+    try { await inspLoadMonthPhotos(car, mk); } catch(e){}
+  }
+  if (inspView === "car" && inspCurCar === car && inspMonth === mk) renderInspCarBody();
   setInspMsg(`${p.m}월 ${p.d}일 점검 기록을 지웠습니다`, "ok");
 });
 
