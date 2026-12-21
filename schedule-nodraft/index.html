@@ -905,7 +905,7 @@
   </div>
 </div>
 
-<!-- 차량 점검 달력: 운전 기사 이름 바꾸기 (근무 수정과 같은 잠금 — 잠금 푼 폰 + 지정 기사 이름일 때만) -->
+<!-- 차량 점검 달력: 운전 기사 이름 바꾸기 (근무 수정과 같은 잠금 — 잠금 푼 폰이면 누구 이름이든) -->
 <div class="sheet-backdrop" id="inspDriverBackdrop">
   <div class="sheet" role="dialog" aria-modal="true" aria-label="운전 기사 바꾸기">
     <div class="sheet-head" id="inspDriverHead">
@@ -1623,7 +1623,6 @@ let sheetPushed = false;
 let sheetPending = null;            // 잠긴 폰에서 날짜를 눌러 PIN 시트가 열려 있는 동안 기억
 let sheetFlashMsg = "", sheetFlashKind = "", sheetFlashTimer = null, sheetFlashState = "";
 
-function sheetEditOwnerName(){ return (typeof SHIFT_EDIT_OWNER_NAME !== "undefined") ? SHIFT_EDIT_OWNER_NAME : ""; }
 function sheetEditPerson(){
   const people = (typeof cur !== "undefined" && cur && cur.roster) ? cur.roster : ROSTER;
   if (sheetIdx == null || sheetIdx < 0 || sheetIdx >= people.length) return null;
@@ -1631,22 +1630,14 @@ function sheetEditPerson(){
 }
 function sheetEditState(){
   if (typeof shiftEditIsUnlocked !== "function" || !shiftEditIsUnlocked()) return "locked";
-  if (typeof shiftEditNameBlocked === "function" && shiftEditNameBlocked()) return "other";
   if (typeof shiftSharedOnline !== "undefined" && !shiftSharedOnline) return "offline";
   if (typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()) return "locked";
   return "owner";
 }
-function sheetEditReadOnlyMsg(){
-  const owner = sheetEditOwnerName();
-  const nm = (typeof shiftEditViewName === "function") ? shiftEditViewName() : "";
-  return "🔒 보기 전용 · " + owner + " 님만 수정할 수 있어요" + (nm ? (" (지금은 " + nm + " 님 이름으로 보고 있어요)") : " (아직 이름을 고르지 않았어요)");
-}
 function sheetEditHintDefault(){
-  const owner = sheetEditOwnerName();
   const p = sheetEditPerson();
   const st = sheetEditState();
-  if (st === "locked") return "🔒 근무·차량번호 수정은 " + owner + " 님만 할 수 있어요. 날짜를 누르면 잠금 숫자 네 자리를 먼저 묻습니다.";
-  if (st === "other") return sheetEditReadOnlyMsg();
+  if (st === "locked") return "🔒 근무·차량번호 수정이 잠겨 있어요. 날짜를 누르면 잠금 숫자 네 자리를 먼저 묻습니다.";
   if (st === "offline") return "인터넷이 없어 마지막으로 받아 둔 근무표를 보여 주고 있어요. 연결되면 근무·차량번호 수정이 열려요.";
   return "날짜를 누르면 " + (p ? p.name : "") + " 님의 근무·차량번호를 수정할 수 있어요";
 }
@@ -1688,7 +1679,7 @@ function sheetEditAfterChange(){
 function openSheetModal(p, d){
   if (!p || !d) return;
   if (typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()){
-    setSheetEditFlash(sheetEditState() === "other" ? sheetEditReadOnlyMsg() : shiftEditDenyMsg(), "err", false);
+    setSheetEditFlash(shiftEditDenyMsg(), "err", false);
     return;
   }
   modalD = d;
@@ -1713,10 +1704,6 @@ function sheetEditCellClick(d){
     return;
   }
   sheetPending = null;
-  if (st === "other"){
-    setSheetEditFlash(sheetEditReadOnlyMsg(), "err", false);
-    return;
-  }
   if (st === "offline"){
     setSheetEditFlash("인터넷이 없어 수정할 수 없어요. 연결되면 다시 눌러 주세요.", "err", false);
     return;
@@ -2047,8 +2034,8 @@ const SHIFT_SHARED_BIN = {"id":"hQCNbMVxAWt8E2","key":"AWUagcINemApgx83Iyj6J3RuD
 const SHIFT_SETTINGS_BIN = {"id":"wfH28yb9fYmdAe"};
 const SHIFT_NS = (typeof NS !== "undefined") ? NS : "";
 const SHIFT_BASE_NAME = (typeof BASE_OWNER_NAME !== "undefined") ? BASE_OWNER_NAME : "";
-const SHIFT_EDIT_OWNER_ONLY = true;   // 근무 수정은 지정한 기사 이름일 때만 (다른 이름은 보기 전용)
-const SHIFT_EDIT_OWNER_NAME = SHIFT_BASE_NAME || "하법진";   // 전주: 하법진 이름만
+const SHIFT_EDIT_OWNER_ONLY = false;   // 2026-12-22: 잠금을 푼 폰이면 고른 기사 이름과 상관없이 수정 허용 ([SHIFT_EDIT_NAME_FREE_20261222])
+const SHIFT_EDIT_OWNER_NAME = SHIFT_BASE_NAME || "하법진";   // (참고용) 전주 기본 이름
 const SHIFT_LEGACY_MONTH = "2026-12";
 const SHIFT_CACHE_KEY = SHIFT_NS + "shiftShared:cache";
 const SHIFT_UNLOCK_KEY = "shiftEdit:unlock";          // 이 폰에서 PIN 을 맞혔다는 표시(해시만)
@@ -2088,11 +2075,6 @@ function shiftOwnerAllowedKey(key){ return shiftIsOwnerName(String(key || "").sp
 function shiftEditNameBlocked(){ return SHIFT_EDIT_OWNER_ONLY && !shiftIsOwnerName(shiftMeName()); }
 function shiftEditDenyMsg(){
   if (!shiftEditIsUnlocked()) return "근무 수정이 잠겨 있어요. 잠금 숫자를 먼저 풀어 주세요.";
-  if (shiftEditNameBlocked()){
-    const nm = shiftEditViewName();
-    return (nm ? ("지금은 " + nm + " 님 이름이에요. ") : "아직 이름을 고르지 않았어요. ")
-      + "근무 수정은 " + SHIFT_EDIT_OWNER_NAME + " 님만 할 수 있어요. 위에서 " + SHIFT_EDIT_OWNER_NAME + " 이름을 고르면 수정할 수 있어요.";
-  }
   if (!shiftSharedOnline) return "인터넷이 연결되면 근무 수정이 열려요.";
   return "지금은 근무 수정을 할 수 없어요.";
 }
@@ -2177,7 +2159,7 @@ function shiftSharedFit(d, keepKey){
 function shiftSharedPush(key, rec){
   const id = shiftSharedBinId();
   if (!id || !SHIFT_SHARED_BIN.key) return Promise.resolve("fail");
-  if (SHIFT_EDIT_OWNER_ONLY && !shiftEditCanEdit()) return Promise.resolve("denied");   // 잠금 푼 폰 + 지정 이름일 때만 (점검 달력의 이름 바꾸기는 다른 기사 항목에도 씀)
+  if (!shiftEditCanEdit()) return Promise.resolve("denied");   // 잠금 푼 폰 + 인터넷일 때만 (이름과 상관없이)
   const job = function(){
     return fetch(SHIFT_SHARED_API + id, { method: "GET", cache: "no-store" })
       .then(function(res){
@@ -2394,7 +2376,7 @@ function shiftDeleteLocalAndShare(mk, d){
   return true;
 }
 /* 지정한 기사(name)의 그날 근무를 저장한다 — 점검 달력의 '운전 기사 이름 바꾸기'가 쓴다.
-   부르는 사람(지금 '나')이 잠금 푼 지정 이름일 때만 저장된다. */
+   부르는 사람(지금 '나')의 폰이 잠금을 푼 상태면 이름과 상관없이 저장된다. */
 function shiftLocalKeyForName(mk, d, name){
   if (SHIFT_BASE_NAME && name === SHIFT_BASE_NAME) return saveKey(mk, d);
   return personSaveKey(mk, name, d);
@@ -2461,7 +2443,7 @@ function shiftUploadCandidates(){
     }
   } catch(e){}
   const addCand = function(mk, d, name, local, localKey, isLegacy){
-    if (SHIFT_EDIT_OWNER_ONLY && !shiftIsOwnerName(name)) return;   // 지정한 기사 이름 항목만 올린다
+    if (SHIFT_EDIT_OWNER_ONLY && !shiftIsOwnerName(name)) return;   // 이름 제한(꺼 둠)
     const key = shiftSharedKeyOf(mk, d, name);
     if (seen[key]) return;
     const sh = shiftShared[key] || null;
@@ -2581,7 +2563,7 @@ function shiftDetailActionsHtml(){
     return '<div class="d-actions">'
       + '<button type="button" class="btn" id="editDayBtn" data-locked="1">🔒 근무 수정 잠김 · 풀기</button>'
       + '</div>'
-      + '<div class="shift-lock-hint" id="shiftLockHint">근무 수정은 ' + SHIFT_EDIT_OWNER_NAME + ' 님만 할 수 있어요. 잠금 숫자 네 자리를 넣으면 열려요.</div>'
+      + '<div class="shift-lock-hint" id="shiftLockHint">🔒 근무 수정이 잠겨 있어요. 잠금 숫자 네 자리를 넣으면 이 폰에서 열려요.</div>'
       + (shiftEditMsg ? '<div class="shift-edit-msg" id="shiftEditMsg">' + shiftEscHtml(shiftEditMsg) + '</div>' : "");
   }
   if (!shiftSharedOnline){
@@ -2591,23 +2573,12 @@ function shiftDetailActionsHtml(){
       + '</div>'
       + '<div class="shift-lock-hint" id="shiftLockHint">인터넷이 없어 마지막으로 받아 둔 근무표를 보여 주고 있어요. 연결되면 수정이 열려요.</div>';
   }
-  if (shiftEditNameBlocked()){
-    const nm = shiftEditViewName();
-    const owner = shiftEscHtml(SHIFT_EDIT_OWNER_NAME);
-    const who = nm ? ("지금은 " + shiftEscHtml(nm) + " 님 이름으로 보고 있어요.") : "아직 이름을 고르지 않았어요.";
-    return '<div class="d-actions">'
-      + '<button type="button" class="btn" id="editDayBtn" data-locked="1" data-readonly="1">🔒 보기 전용 · ' + owner + ' 님만 수정할 수 있어요</button>'
-      + '<button type="button" class="btn" id="lockBtn">잠그기</button>'
-      + '</div>'
-      + '<div class="shift-lock-hint" id="shiftLockHint">' + who + ' 근무·메모 수정은 ' + owner + ' 님 이름일 때만 열려요. 위 이름 칩에서 ' + owner + ' 님을 고르면 수정할 수 있어요.</div>'
-      + (shiftEditMsg ? '<div class="shift-edit-msg" id="shiftEditMsg">' + shiftEscHtml(shiftEditMsg) + '</div>' : "");
-  }
   const cands = shiftUploadCandidates();
   return '<div class="d-actions">'
     + '<button type="button" class="btn primary" id="editDayBtn">근무·메모 수정</button>'
     + '<button type="button" class="btn" id="lockBtn">잠그기</button>'
     + '</div>'
-    + '<div class="shift-lock-hint" id="shiftLockHint">🔓 이 폰은 근무 수정이 열려 있어요. ' + shiftEscHtml(SHIFT_EDIT_OWNER_NAME) + ' 님 이름일 때만 수정할 수 있어요.</div>'
+    + '<div class="shift-lock-hint" id="shiftLockHint">🔓 이 폰은 근무 수정이 열려 있어요. (선택한 기사님 근무를 수정할 수 있어요)</div>'
     + (cands.length ? '<div class="shift-upbar" id="shiftUpBar">'
         + '<div class="shift-upbar-t">이 폰에만 있는 고친 근무 ' + cands.length + '건이 있어요.</div>'
         + '<button type="button" class="btn primary" id="shiftUpBtn">이 폰에 고친 것 올리기</button>'
@@ -2618,7 +2589,6 @@ function bindShiftDetailActions(d){
   const eb = document.getElementById("editDayBtn");
   if (eb) eb.addEventListener("click", function(){
     if (!shiftEditIsUnlocked()){ openPinSheet(); return; }
-    if (shiftEditNameBlocked()){ shiftSetEditMsg(shiftEditDenyMsg()); renderAll(); return; }
     if (!shiftSharedOnline){ shiftSetEditMsg("인터넷이 연결되면 근무 수정이 열려요."); renderAll(); return; }
     if (!shiftEditCanEdit()){ openPinSheet(); return; }
     openModal(d);
@@ -3850,7 +3820,7 @@ function renderInspEditor(){
 /* ── 점검 달력의 '운전 기사 이름' 바꾸기 ── INSP_DRV_EDIT ──
    날짜 칸에 적힌 운전 기사 이름을 누르면 그 날 그 차의 운전 기사를 바꾼다.
    저장은 근무표 수정과 같은 곳(공유 shift 칸 · 이 폰 shift 저장 · YYYY-MM-DD|이름 키)에 한다.
-   고치기도 근무 수정과 같은 잠금(잠금 푼 폰 + 지정 기사 이름일 때만)이 열려 있어야 된다. */
+   고치기도 근무 수정과 같은 잠금(잠금 푼 폰이면 누구 이름이든)이 열려 있어야 된다. */
 let inspDrvEdit = null;          // { car, date, oldName, pick }
 let inspDrvPending = null;       // 잠긴 폰에서 이름을 눌러 PIN 시트가 열려 있는 동안 기억
 let inspDrvHintMsg = "", inspDrvHintKind = "", inspDrvHintTimer = null;
@@ -3882,18 +3852,12 @@ function inspDrvCtxNames(car, date){
   const c = inspDrvShiftCtx(date);
   try { return inspDriversOf(c.mk, car, c.d); } catch(e){ return []; }
 }
-function inspDrvOwnerName(){ return (typeof SHIFT_EDIT_OWNER_NAME !== "undefined") ? SHIFT_EDIT_OWNER_NAME : ""; }
 function inspDrvDenyMsg(){
   return (typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어요. 잠금 숫자를 먼저 풀어 주세요.";
 }
 function inspDrvHintDefault(){
   if (typeof shiftEditIsUnlocked !== "function") return "";
-  const owner = inspDrvOwnerName();
-  if (!shiftEditIsUnlocked()) return "🔒 운전 기사 이름 수정은 " + owner + " 님만 할 수 있어요. 잠금 숫자 네 자리를 넣으면 열려요.";
-  if (typeof shiftEditNameBlocked === "function" && shiftEditNameBlocked()){
-    const nm = (typeof shiftEditViewName === "function") ? shiftEditViewName() : "";
-    return "🔒 보기 전용 · " + owner + " 님만 수정할 수 있어요" + (nm ? (" (지금은 " + nm + " 님 이름으로 보고 있어요)") : " (아직 이름을 고르지 않았어요)");
-  }
+  if (!shiftEditIsUnlocked()) return "🔒 운전 기사 이름 수정이 잠겨 있어요. 잠금 숫자 네 자리를 넣으면 열려요.";
   if (typeof shiftSharedOnline !== "undefined" && !shiftSharedOnline) return "인터넷이 없어 마지막으로 받아 둔 근무표를 보여 주고 있어요. 연결되면 운전 기사 이름 수정이 열려요.";
   return "운전 기사 이름을 누르면 그 날 그 차의 운전 기사를 바꿀 수 있어요.";
 }
@@ -3914,12 +3878,11 @@ function setInspDrvHint(msg, kind){
   if (msg && kind === "ok") inspDrvHintTimer = setTimeout(function(){ inspDrvHintMsg = ""; inspDrvHintKind = ""; renderInspDrvHint(); }, 5000);
   renderInspDrvHint();
 }
-/* 이름을 눌렀을 때: 잠긴 폰은 PIN 시트, 잠금 푼 폰의 다른 이름은 보기 전용 안내 */
+/* 이름을 눌렀을 때: 잠긴 폰은 PIN 시트, 잠금 푼 폰이면 바로 바꾸기 시트 */
 function inspDrvNameClick(car, date, name){
   if (typeof shiftEditIsUnlocked !== "function") return;
   if (!shiftEditIsUnlocked()){ inspDrvPending = { car:String(car), date:String(date), name:String(name || "") }; openPinSheet(); return; }
   inspDrvPending = null;
-  if (typeof shiftEditNameBlocked === "function" && shiftEditNameBlocked()){ setInspDrvHint(inspDrvDenyMsg(), "err"); return; }
   if (typeof shiftSharedOnline !== "undefined" && !shiftSharedOnline){ setInspDrvHint(inspDrvDenyMsg(), "err"); return; }
   if (typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()){ openPinSheet(); return; }
   inspDrvOpenSheet(car, date, name);
