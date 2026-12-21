@@ -545,7 +545,7 @@
     position:relative;
     min-width:0;min-height:60px;border-radius:11px;padding:5px 3px 4px;
     border:1.5px solid transparent;background:var(--bg);cursor:pointer;
-    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
     color:var(--ink);font-family:inherit;
   }
   .icell.empty{background:transparent;cursor:default}
@@ -556,7 +556,12 @@
   .icell.has .ic-day{color:var(--work)}
   .icell.today{border-color:var(--today-ring);box-shadow:0 0 0 1px var(--today-ring) inset}
   .icell.selected{outline:2px solid var(--ink);outline-offset:-1px}
-  .ic-mark{font-size:9.5px;font-weight:800;color:var(--work);line-height:1.15;margin-bottom:6px;white-space:nowrap;letter-spacing:-.03em}
+  .ic-mark{font-size:9.5px;font-weight:800;color:var(--work);line-height:1.15;margin-top:auto;margin-bottom:6px;white-space:nowrap;letter-spacing:-.03em}
+  /* 그날 그 차를 운전한 기사 이름 (날짜 숫자 아래 · 10~11px) */
+  .ic-drivers{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:100%;margin:2px 0 0}
+  .ic-driver{display:block;max-width:100%;font-size:10.5px;font-weight:700;line-height:1.14;letter-spacing:-.03em;color:#3f4d5f;white-space:nowrap}
+  .icell.has .ic-driver{color:var(--work)}
+@media (max-width:380px){ .ic-driver{font-size:10px;letter-spacing:-.04em} }
   .icell:active{filter:brightness(.95)}
 
   .insp-rec{border-top:1px solid var(--line);padding:10px 2px 4px}
@@ -884,18 +889,18 @@ const BASE = {
   16: {type:"work", route:"용인", time:"09:35", car:"6906"},
   17: {type:"off",  route:"휴무", time:"", car:""},
   18: {type:"off",  route:"휴무", time:"", car:""},
-  19: {type:"work", route:"전주", time:"08:20", car:"6791"},
-  20: {type:"work", route:"용인", time:"07:40", car:"6791"},
-  21: {type:"work", route:"용인", time:"09:20", car:"6791"},
+  19: {type:"work", route:"전주", time:"08:20", car:"6684"},
+  20: {type:"work", route:"용인", time:"07:40", car:"6684"},
+  21: {type:"work", route:"용인", time:"09:20", car:"6684"},
   22: {type:"off",  route:"휴무", time:"", car:""},
-  23: {type:"work", route:"전주", time:"08:20", car:"6850"},
-  24: {type:"work", route:"용인", time:"07:40", car:"6850"},
-  25: {type:"work", route:"용인", time:"09:20", car:"6850", hol:"크리스마스"},
+  23: {type:"work", route:"전주", time:"08:20", car:""},
+  24: {type:"work", route:"용인", time:"07:40", car:""},
+  25: {type:"work", route:"용인", time:"09:20", car:"", hol:"크리스마스"},
   26: {type:"off",  route:"휴무", time:"", car:""},
   27: {type:"off",  route:"휴무", time:"", car:""},
-  28: {type:"work", route:"전주", time:"08:20", car:"6791"},
-  29: {type:"work", route:"용인", time:"07:40", car:"6791"},
-  30: {type:"work", route:"용인", time:"09:20", car:"6791"},
+  28: {type:"work", route:"전주", time:"08:20", car:""},
+  29: {type:"work", route:"용인", time:"07:40", car:""},
+  30: {type:"work", route:"용인", time:"09:20", car:""},
   31: {type:"off",  route:"휴무", time:"", car:""}
 };
 
@@ -930,10 +935,10 @@ const ROSTER = [
     O(), O(), W("08:45","전주","6684"), W("07:40","용인","6684"),
     W("09:35","용인","6684"), O(), O("호.팀 강담회"), W("08:45","전주","5537"),
     W("08:00","여주","5537"), W("08:45","전주","5537"), W("08:00","여주","5537"), O(),
-    O(), W("08:45","전주","6684"), W("07:40","용인","6684"), W("09:20","용인","6684"),
+    O(), W("08:45","전주","6791"), W("07:40","용인","6791"), W("09:20","용인","6791"),
     O("휴.팀장 강담회"), O(), O("49제 신청"), O("박금우"),
     W("08:20","전주","6684"), W("07:40","용인","6684"), W("09:20","용인","6684"), O("조합 강담회"),
-    O(), W("08:20","전주","6684"), W("07:40","용인","6684")
+    O(), W("08:20","전주",""), W("07:40","용인","")
   ]},
   {name:"정연호", empno:"1801056", car0:"6850", d:[
     W("09:35","용인","6791"), O(), W("08:45","전주","6850"), W("07:40","용인","6850"),
@@ -941,28 +946,28 @@ const ROSTER = [
     W("07:40","용인","6791"), W("09:35","용인","6791"), O(), O(),
     W("08:45","전주","6850"), W("07:40","용인","6850"), W("09:35","용인","6850"), O(),
     O(), W("08:45","전주","5537"), W("08:00","여주","5537"), O(),
-    O(), W("08:20","전주","6791"), W("07:40","용인","6791"), W("09:20","용인","6791"),
-    O(), O(), W("08:20","전주","6906"), W("07:40","용인","6906"),
-    W("09:20","용인","6906"), W("08:45","전주","5537"), W("08:00","여주","5537")
+    O(), W("08:20","전주","6684"), W("07:40","용인","6684"), W("09:20","용인","6684"),
+    O(), O(), W("08:20","전주","6791"), W("07:40","용인",""),
+    W("09:20","용인",""), W("08:45","전주","5537"), W("08:00","여주","5537")
   ]},
   {name:"하법진", empno:"1900793", car0:"6906", me:true, d:[
     W("08:45","전주","6580"), W("08:00","여주","6580"), O("신청"), O("신청"),
     W("08:45","전주","6906"), W("07:40","용인","6906"), W("09:35","용인","6906"), O(),
     W("08:45","전주","6906"), W("07:40","용인","6906"), W("09:35","용인","6906"), O(),
     O(), W("08:45","전주","6906"), W("07:40","용인","6906"), W("09:35","용인","6906"),
-    O(), O(), W("08:20","전주","6791"), W("07:40","용인","6791"),
-    W("09:20","용인","6791"), O(), W("08:20","전주","6850"), W("07:40","용인","6850"),
-    W("09:20","용인","6850"), O(), O(), W("08:20","전주","6791"),
-    W("07:40","용인","6791"), W("09:20","용인","6791"), O()
+    O(), O(), W("08:20","전주","6684"), W("07:40","용인","6684"),
+    W("09:20","용인","6684"), O(), W("08:20","전주",""), W("07:40","용인",""),
+    W("09:20","용인",""), O(), O(), W("08:20","전주",""),
+    W("07:40","용인",""), W("09:20","용인",""), O()
   ]},
   {name:"정영주", empno:"2300170", car0:"6791", d:[
     W("08:45","전주","6906"), W("07:40","용인","6906"), W("09:35","용인","6906"), W("08:45","전주","5537"),
     O(), W("08:45","전주","6850"), W("07:40","용인","6850"), W("09:35","용인","6850"),
     O(), W("08:45","전주","6850"), W("07:40","용인","6850"), W("09:35","용인","6850"),
     O(), O(), W("08:45","전주","6791"), W("07:40","용인","6791"),
-    W("09:35","용인","6791"), O(), O(), W("08:20","전주","6850"),
-    W("07:40","용인","6850"), W("09:20","용인","6850"), O(), W("08:20","전주","6906"),
-    W("07:40","용인","6906"), W("09:20","용인","6906"), O("신청"), O("신청"),
+    W("09:35","용인","6791"), O(), O(), W("08:20","전주",""),
+    W("07:40","용인",""), W("09:20","용인",""), O(), W("08:20","전주","6791"),
+    W("07:40","용인",""), W("09:20","용인",""), O("신청"), O("신청"),
     O("신청"), O(), W("08:20","전주","6580")
   ]},
   {name:"김민수", empno:"1801025", car0:"6580", d:[
@@ -990,19 +995,19 @@ const ROSTER = [
     W("08:00","여주.문","5537"), W("08:45","전주","5537"), W("08:00","여주","5537"), O(),
     O(), O(), W("08:45","전주","6791"), W("07:40","용인","6791"),
     W("09:35","용인","6791"), O(), O(), W("08:45","전주","6850"),
-    W("07:40","용인","6850"), W("09:35","용인","6850"), O("문기석"), O(),
-    W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:20","용인","6906"), O(),
+    W("07:40","용인","6850"), W("09:35","용인",""), O("문기석"), O(),
+    W("08:20","전주","6791"), W("07:40","용인","6791"), W("09:20","용인","6791"), O(),
     O(), W("08:45","전주","5537"), W("08:00","여주","5537"), O(),
-    W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:20","용인","6850")
+    W("08:20","전주",""), W("07:40","용인",""), W("09:20","용인","")
   ]},
   {name:"박금우", empno:"2601485", car0:"", d:[
     W("07:40","용인","6850"), W("09:35","용인","6850"), O(), W("08:45","전주.문","6791"),
     W("07:40","용인","6791"), W("09:35","용인","6791"), O(), W("08:45","전주","5537"),
     W("08:00","여주","5537"), O(), O(), W("08:45","전주","6906"),
     W("07:40","용인","6906"), W("09:35","용인","6906"), O(), O(),
-    W("08:45","전주","6906"), W("07:40","용인","6906"), W("09:20","용인","6906"), W("08:45","전주","5537"),
+    W("08:45","전주","6906"), W("07:40","용인",""), W("09:20","용인",""), W("08:45","전주","5537"),
     W("08:00","여주","5537"), O(), O(), W("08:45","전주.문","5537"),
-    W("08:00","여주","5537"), W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:20","용인","6850"),
+    W("08:00","여주","5537"), W("08:20","전주",""), W("07:40","용인",""), W("09:20","용인",""),
     O(), O(), O("문기석")
   ]}
 ];
@@ -2563,6 +2568,22 @@ function renderInspCarView(){
   renderInspCarBody();
 }
 
+/* ── 그날 그 차를 운전한 기사 이름 ──
+   이름을 적어 두지 않고, 그 달 로스터(MONTHS[그 달].roster)를 차량 번호로 대조해 계산한다.
+   11월은 ROSTER_NOV, 12월은 ROSTER, 2027년 1월은 ROSTER_2027_01 이 저절로 쓰인다.
+   배차가 없는 날(휴무·차 미운행)은 빈 배열이라 칸에 이름이 비고, 점검 기록은 그대로 보인다. */
+function inspDriversOf(mk, car, day){
+  let info = null;
+  try { info = monthInfo(mk); } catch(e){ info = null; }
+  if (!info || !info.hasData || !car) return [];
+  const c = String(car);
+  const out = [];
+  (info.roster || []).forEach(p => {
+    const e = p && p.d && p.d[day - 1];
+    if (e && !e.o && e.c === c && out.indexOf(p.name) < 0) out.push(p.name);
+  });
+  return out;
+}
 function renderInspCarBody(){
   const ym = inspMonth.split("-").map(Number);
   const y = ym[0], m = ym[1];
@@ -2582,10 +2603,13 @@ function renderInspCarBody(){
     const dow = new Date(y, m - 1, d).getDay();
     const has = !!byDay[d];
     const picsN = inspPhotoItemsOf(inspCurCar, date).length;
+    const drivers = inspDriversOf(inspMonth, inspCurCar, d);
+    const drvLabel = drivers.length ? ` 운전 ${drivers.join(", ")}` : "";
     const cls = ["icell", dow === 0 ? "sun" : "", dow === 6 ? "sat" : "", has ? "has" : "",
                  date === today ? "today" : "", date === inspSel ? "selected" : ""].filter(Boolean).join(" ");
-    html += `<button type="button" class="${cls}" data-date="${date}" aria-label="${m}월 ${d}일${has ? " 점검 기록 있음" : ""}${picsN ? ` 사진 ${picsN}장` : ""}${date === today ? " 오늘" : ""}">`
+    html += `<button type="button" class="${cls}" data-date="${date}" aria-label="${m}월 ${d}일${drvLabel}${has ? " 점검 기록 있음" : ""}${picsN ? ` 사진 ${picsN}장` : ""}${date === today ? " 오늘" : ""}">`
          +  `<span class="ic-day num">${d}</span>`
+         +  (drivers.length ? `<span class="ic-drivers">${drivers.map(n => `<span class="ic-driver">${inspEsc(n)}</span>`).join("")}</span>` : "")
          +  (picsN ? `<span class="ic-pic" aria-hidden="true">📷</span>` : "")
          +  (has ? `<span class="ic-mark">검차완료</span>` : "")
          +  `</button>`;
