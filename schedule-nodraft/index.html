@@ -378,6 +378,16 @@
   .sheet-cal{padding-top:2px}
   .sheet-cal .weekdays{padding-bottom:7px}
   .sheet-cal .cell{cursor:default}
+  /* ── 기사별 시트: 날짜 칸을 눌러 그 기사 근무·차량번호 수정 ── */
+  .sh-edit-hint{
+    margin:2px 2px 8px;padding:8px 11px;border-radius:10px;background:var(--bg);
+    font-size:12px;font-weight:700;line-height:1.45;color:var(--soft);
+  }
+  .sh-edit-hint.ok{color:var(--work);background:var(--work-bg)}
+  .sh-edit-hint.err{color:var(--off);background:var(--off-bg)}
+  .sheet-body.sheet-can-edit .sheet-cal .cell[data-day]{cursor:pointer}
+  .sheet-body.sheet-can-edit .sheet-cal .cell[data-day]:active{filter:brightness(.94)}
+  #pinBackdrop{z-index:85}
   .sheet-cal .cell .c-route{overflow-wrap:anywhere}
   .sheet-cal .c-day{font-size:13px}
   .sheet-cal .c-route{font-size:11px}
@@ -395,7 +405,7 @@
   /* ── 수정 모달 ── */
   .backdrop{
     position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;
-    align-items:flex-end;justify-content:center;z-index:50;padding:16px;
+    align-items:flex-end;justify-content:center;z-index:70;padding:16px;
     padding-bottom:calc(16px + env(safe-area-inset-bottom));
   }
   .backdrop.open{display:flex}
@@ -1607,6 +1617,136 @@ const driverBackdrop = document.getElementById("driverBackdrop");
 const driverHead = document.getElementById("driverHead");
 const driverBody = document.getElementById("driverBody");
 let sheetPushed = false;
+/* ── 기사별 한 달 달력에서 그 기사 근무·차량번호 수정 ── SHEET_EDIT ──
+   날짜 칸(.cell[data-day])을 누르면 그 기사(sheetIdx)의 그 날짜 수정 모달을 연다.
+   저장은 "YYYY-MM-DD|그 기사 이름" 키로 이 폰 + 공유 shift 칸에 한다. 잠금 규칙은 근무 수정과 같다. */
+let sheetPending = null;            // 잠긴 폰에서 날짜를 눌러 PIN 시트가 열려 있는 동안 기억
+let sheetFlashMsg = "", sheetFlashKind = "", sheetFlashTimer = null, sheetFlashState = "";
+
+function sheetEditOwnerName(){ return (typeof SHIFT_EDIT_OWNER_NAME !== "undefined") ? SHIFT_EDIT_OWNER_NAME : ""; }
+function sheetEditPerson(){
+  const people = (typeof cur !== "undefined" && cur && cur.roster) ? cur.roster : ROSTER;
+  if (sheetIdx == null || sheetIdx < 0 || sheetIdx >= people.length) return null;
+  return people[sheetIdx] || null;
+}
+function sheetEditState(){
+  if (typeof shiftEditIsUnlocked !== "function" || !shiftEditIsUnlocked()) return "locked";
+  if (typeof shiftEditNameBlocked === "function" && shiftEditNameBlocked()) return "other";
+  if (typeof shiftSharedOnline !== "undefined" && !shiftSharedOnline) return "offline";
+  if (typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()) return "locked";
+  return "owner";
+}
+function sheetEditReadOnlyMsg(){
+  const owner = sheetEditOwnerName();
+  const nm = (typeof shiftEditViewName === "function") ? shiftEditViewName() : "";
+  return "🔒 보기 전용 · " + owner + " 님만 수정할 수 있어요" + (nm ? (" (지금은 " + nm + " 님 이름으로 보고 있어요)") : " (아직 이름을 고르지 않았어요)");
+}
+function sheetEditHintDefault(){
+  const owner = sheetEditOwnerName();
+  const p = sheetEditPerson();
+  const st = sheetEditState();
+  if (st === "locked") return "🔒 근무·차량번호 수정은 " + owner + " 님만 할 수 있어요. 날짜를 누르면 잠금 숫자 네 자리를 먼저 묻습니다.";
+  if (st === "other") return sheetEditReadOnlyMsg();
+  if (st === "offline") return "인터넷이 없어 마지막으로 받아 둔 근무표를 보여 주고 있어요. 연결되면 근무·차량번호 수정이 열려요.";
+  return "날짜를 누르면 " + (p ? p.name : "") + " 님의 근무·차량번호를 수정할 수 있어요";
+}
+function renderSheetEditHint(){
+  const el = document.getElementById("sheetEditHint");
+  if (!el) return;
+  let flash = sheetFlashMsg;
+  if (flash && sheetFlashState && sheetFlashState !== sheetEditState()){ flash = ""; sheetFlashMsg = ""; sheetFlashKind = ""; sheetFlashState = ""; }
+  const msg = flash || sheetEditHintDefault();
+  el.textContent = msg;
+  el.className = "sh-edit-hint" + (flash ? (" " + (sheetFlashKind || "")) : "");
+  el.hidden = !msg;
+}
+function refreshSheetEditHint(){
+  const body = document.getElementById("driverBody");
+  const editable = sheetEditState() === "owner";
+  if (body) body.classList.toggle("sheet-can-edit", editable);
+  renderSheetEditHint();
+}
+function setSheetEditFlash(msg, kind, autoClear){
+  if (sheetFlashTimer){ clearTimeout(sheetFlashTimer); sheetFlashTimer = null; }
+  sheetFlashMsg = msg || ""; sheetFlashKind = kind || ""; sheetFlashState = msg ? sheetEditState() : "";
+  if (autoClear && msg) sheetFlashTimer = setTimeout(function(){ sheetFlashMsg = ""; sheetFlashKind = ""; sheetFlashState = ""; renderSheetEditHint(); }, 5000);
+  renderSheetEditHint();
+}
+function sheetEditAfterChange(){
+  try { renderAll(); } catch(e){}
+  try {
+    const bd = document.getElementById("driverBackdrop");
+    if (bd && bd.classList.contains("open")){
+      const body = document.getElementById("driverBody");
+      const st = body ? body.scrollTop : 0;
+      renderSheet();
+      if (body) body.scrollTop = st;
+    }
+  } catch(e){}
+  try { if (typeof inspRefreshDrvView === "function") inspRefreshDrvView(); } catch(e){}
+}
+function openSheetModal(p, d){
+  if (!p || !d) return;
+  if (typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()){
+    setSheetEditFlash(sheetEditState() === "other" ? sheetEditReadOnlyMsg() : shiftEditDenyMsg(), "err", false);
+    return;
+  }
+  modalD = d;
+  modalName = p.name;
+  const info = rawDayFor(p, d);
+  const dow = DOW[mm(d).getDay()];
+  document.getElementById("mTitle").textContent = p.name + " · " + cur.short + " " + d + "일 (" + dow + ") 수정";
+  setModalType(info.type);
+  mRoute.value = info.type === "work" ? (info.route || "") : "";
+  mTime.value = info.time || "";
+  mCar.value = info.car || "";
+  mNote.value = info.note || "";
+  backdrop.classList.add("open");
+}
+function sheetEditCellClick(d){
+  const p = sheetEditPerson();
+  if (!p || !d) return;
+  const st = sheetEditState();
+  if (st === "locked"){
+    sheetPending = { idx: sheetIdx, day: Number(d), name: p.name, mk: curKey };
+    openPinSheet();
+    return;
+  }
+  sheetPending = null;
+  if (st === "other"){
+    setSheetEditFlash(sheetEditReadOnlyMsg(), "err", false);
+    return;
+  }
+  if (st === "offline"){
+    setSheetEditFlash("인터넷이 없어 수정할 수 없어요. 연결되면 다시 눌러 주세요.", "err", false);
+    return;
+  }
+  openSheetModal(p, d);
+}
+/* PIN 을 맞혀 잠금이 풀리면, 시트에서 눌렀던 기사·날짜의 수정 모달을 이어서 연다 */
+function sheetEditAfterUnlock(){
+  const q = sheetPending; sheetPending = null;
+  const bd = document.getElementById("driverBackdrop");
+  if (!bd || !bd.classList.contains("open")) return;
+  refreshSheetEditHint();
+  if (!q || q.mk !== curKey) return;
+  const people = cur.roster || ROSTER;
+  const p = people[q.idx];
+  if (!p || p.name !== q.name) return;
+  if (sheetEditState() !== "owner") return;
+  sheetIdx = q.idx;
+  openSheetModal(p, q.day);
+}
+driverBody.addEventListener("click", function(e){
+  const cell = e.target.closest("#driverGrid .cell[data-day]");
+  if (!cell) return;
+  sheetEditCellClick(Number(cell.dataset.day));
+});
+(function bindSheetEditPinCancel(){
+  const pc = document.getElementById("pinClose"); if (pc) pc.addEventListener("click", function(){ sheetPending = null; });
+  const pb = document.getElementById("pinBackdrop"); if (pb) pb.addEventListener("click", function(e){ if (e.target === pb) sheetPending = null; });
+})();
+
 let sheetIdx = null;
 
 /* 기사 한 명의 그 달 전체 (그 사람 자료 + 그 사람 저장값만, 공휴일은 그 달 base에서) */
@@ -1666,6 +1806,7 @@ function renderSheet(){
       <div class="es-d" style="text-align:center;padding:0 8px 18px">그 달 배차표 사진을 보내 주시면<br>기사 8명 ${cur.short} 근무표를 여기에 채워 드립니다.</div>`;
     driverHead.querySelector("#shClose").addEventListener("click", () => closeDriver());
     bindSheetMonth();
+    driverBody.classList.remove("sheet-can-edit");
     driverBody.scrollTop = 0;
     return;
   }
@@ -1715,6 +1856,7 @@ function renderSheet(){
   const memos = list.filter(x => x.m);
 
   driverBody.innerHTML = `
+    <div class="sh-edit-hint" id="sheetEditHint" aria-live="polite"></div>
     <div class="sheet-cal">
       <div class="weekdays">
         <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
@@ -1732,6 +1874,7 @@ function renderSheet(){
 
   driverHead.querySelector("#shClose").addEventListener("click", () => closeDriver());
   bindSheetMonth();
+  refreshSheetEditHint();
   driverBody.scrollTop = 0;
 }
 
@@ -1746,6 +1889,8 @@ function openDriver(idx){
 
 function closeDriver(fromPop){
   if (!driverBackdrop.classList.contains("open")) return;
+  sheetPending = null;
+  try { if (typeof modalName !== "undefined" && modalName) closeModal(); } catch(e){}
   driverBackdrop.classList.remove("open");
   document.body.style.overflow = "";
   if (sheetPushed && !fromPop){
@@ -1760,7 +1905,10 @@ window.addEventListener("popstate", () => closeDriver(true));
 
 driverBackdrop.addEventListener("click", e => { if (e.target === driverBackdrop) closeDriver(); });
 document.addEventListener("keydown", e => {
-  if ((e.key === "Escape" || e.key === "Backspace") && driverBackdrop.classList.contains("open")) closeDriver();
+  if (!(e.key === "Escape" || e.key === "Backspace") || !driverBackdrop.classList.contains("open")) return;
+  const mb = document.getElementById("backdrop");
+  if (mb && mb.classList.contains("open")){ if (e.key === "Escape") closeModal(); return; }
+  closeDriver();
 });
 
 /* 메인 화면 위 기사 칩 → 누른 사람을 '나'로 저장하고, 화면을 그 사람 기준으로 다시 그린다 */
@@ -1799,6 +1947,7 @@ const mTime = document.getElementById("mTime");
 const mCar = document.getElementById("mCar");
 const mNote = document.getElementById("mNote");
 let modalD = null;
+let modalName = null;   // 기사별 시트에서 연 수정 모달의 대상 기사(null 이면 '나')
 let modalType = "work";
 
 function setModalType(t){
@@ -1814,6 +1963,7 @@ function openModal(d){
     shiftSetEditMsg((typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어요. 잠금 숫자를 먼저 풀어 주세요."); renderAll(); return;
   }
   modalD = d;
+  modalName = null;
   const info = getDay(d);
   const dow = DOW[mm(d).getDay()];
   document.getElementById("mTitle").textContent = `${cur.short} ${d}일 (${dow}) 수정`;
@@ -1825,7 +1975,7 @@ function openModal(d){
   backdrop.classList.add("open");
 }
 
-function closeModal(){ backdrop.classList.remove("open"); modalD = null; }
+function closeModal(){ backdrop.classList.remove("open"); modalD = null; modalName = null; }
 
 mTypeWork.addEventListener("click", () => setModalType("work"));
 mTypeOff.addEventListener("click", () => setModalType("off"));
@@ -1834,8 +1984,21 @@ backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(
 
 document.getElementById("mReset").addEventListener("click", () => {
   if (!modalD) return;
-  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg((typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어 되돌리지 않았어요."); renderAll(); return; }
+  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg((typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어 되돌리지 않았어요."); try { sheetEditAfterChange(); } catch(e){} renderAll(); return; }
   const _shiftD = modalD;
+  const _name = modalName;
+  if (_name){
+    shiftDeleteNamedLocalAndShare(curKey, _shiftD, _name).then(function(r){
+      const msg = (r === false || r === "denied") ? shiftEditDenyMsg() : shiftNamedResultMsg(r, "reset");
+      shiftSetEditMsg(msg);
+      try { setSheetEditFlash(msg, (r === "ok" ? "ok" : (r === "newer" || r === "fail" ? "" : "err")), r === "ok"); } catch(e){}
+      try { sheetEditAfterChange(); } catch(e){}
+    });
+    closeModal();
+    try { setSheetEditFlash("원래대로 되돌리는 중…", "", false); } catch(e){}
+    try { sheetEditAfterChange(); } catch(e){}
+    return;
+  }
   shiftDeleteLocalAndShare(curKey, _shiftD);
   closeModal();
   renderAll();
@@ -1850,8 +2013,21 @@ document.getElementById("mSave").addEventListener("click", () => {
     car: modalType === "work" ? mCar.value.trim() : "",
     note: mNote.value.trim()
   };
-  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg((typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어 저장하지 않았어요."); renderAll(); return; }
+  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg((typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어 저장하지 않았어요."); try { sheetEditAfterChange(); } catch(e){} renderAll(); return; }
   const _shiftD = modalD;
+  const _name = modalName;
+  if (_name){
+    shiftSaveNamedLocalAndShare(curKey, _shiftD, _name, obj).then(function(r){
+      const msg = (r === false || r === "denied") ? shiftEditDenyMsg() : shiftNamedResultMsg(r, "save");
+      shiftSetEditMsg(msg);
+      try { setSheetEditFlash(msg, (r === "ok" ? "ok" : (r === "newer" || r === "fail" ? "" : "err")), r === "ok"); } catch(e){}
+      try { sheetEditAfterChange(); } catch(e){}
+    });
+    closeModal();
+    try { setSheetEditFlash("저장 중…", "", false); } catch(e){}
+    try { sheetEditAfterChange(); } catch(e){}
+    return;
+  }
   shiftSaveLocalAndShare(curKey, _shiftD, obj);
   closeModal();
   renderAll();
@@ -2233,6 +2409,29 @@ function shiftSaveNamedLocalAndShare(mk, d, name, obj){
   try { localStorage.setItem(shiftLocalKeyForName(mk, d, name), JSON.stringify(Object.assign({}, clean.s, { u: u }))); } catch(e){ return Promise.resolve(false); }
   return shiftSharedPush(shiftSharedKeyOf(mk, d, name), rec);
 }
+/* 지정한 기사(name)의 그날 수정값을 지워 원래 원본으로 되돌린다 — 기사별 시트의 '원래대로'가 쓴다. */
+function shiftDeleteNamedLocalAndShare(mk, d, name){
+  if (!name) return Promise.resolve(false);
+  if (!shiftEditCanEdit()){ shiftSetEditMsg(shiftEditDenyMsg()); return Promise.resolve(false); }
+  const u = Math.max(Date.now(), shiftSharedMaxU() + 1);
+  const lk = shiftLocalKeyForName(mk, d, name);
+  try { localStorage.removeItem(lk); } catch(e){}
+  if (SHIFT_BASE_NAME && name === SHIFT_BASE_NAME && mk === SHIFT_LEGACY_MONTH && typeof LEGACY_PREFIX !== "undefined"){
+    try { localStorage.removeItem(LEGACY_PREFIX + d); } catch(e){}
+  }
+  try { localStorage.setItem(lk, JSON.stringify({ x: 1, u: u })); } catch(e){}
+  return shiftSharedPush(shiftSharedKeyOf(mk, d, name), { u: u, x: 1 });
+}
+function shiftNamedResultMsg(r, verb){
+  if (verb === "reset"){
+    return r === "ok" ? "원래대로 되돌렸어요 · 다른 기사 폰에도 보여요"
+      : (r === "newer" ? "공유된 더 최근 값이 있어 되돌리지 않았어요"
+      : "이 폰에서 원래대로 되돌렸어요 · 인터넷이 되면 다른 기사 폰에도 올라가요");
+  }
+  return r === "ok" ? "저장했어요 · 다른 기사 폰에도 보여요"
+    : (r === "newer" ? "공유된 더 최근 값이 있어 이 폰 저장만 남겼어요"
+    : "이 폰에 저장했어요 · 인터넷이 되면 다른 기사 폰에도 올라가요");
+}
 /* ── 이 폰에 고친 것 올리기 (잠금을 푼 폰에서만) ── */
 function shiftRecEqual(a, b){
   if (!a || !b) return false;
@@ -2459,6 +2658,7 @@ function pinSheetSubmit(){
       renderAll();
       try { renderInspDrvHint(); } catch(e){}
       try { if (typeof inspDrvAfterUnlock === "function") inspDrvAfterUnlock(); } catch(e){}
+      try { if (typeof sheetEditAfterUnlock === "function") sheetEditAfterUnlock(); } catch(e){}
       return;
     }
     if (msg){ msg.textContent = "숫자가 맞지 않아요"; msg.className = "pin-msg err"; }
