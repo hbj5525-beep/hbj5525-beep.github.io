@@ -890,7 +890,7 @@
       <div class="sh-title">근무 수정 잠금 풀기</div>
       <button type="button" class="sh-x" id="pinClose" aria-label="닫기">✕</button>
       <div class="sh-sub" style="grid-column:1/-1;font-size:12px;color:var(--soft);margin-top:6px">
-        하법진 님이 정한 숫자 네 자리를 넣으면 이 폰에서 근무 수정이 열려요.</div>
+        정해진 숫자 네 자리를 넣으면 이 폰에서 근무 수정이 열려요.</div>
     </div>
     <div class="sheet-body">
       <div class="pin-row">
@@ -1723,7 +1723,7 @@ function setModalType(t){
 
 function openModal(d){
   if (typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()){
-    shiftSetEditMsg("근무 수정이 잠겨 있어요. 잠금 숫자를 먼저 풀어 주세요."); renderAll(); return;
+    shiftSetEditMsg((typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어요. 잠금 숫자를 먼저 풀어 주세요."); renderAll(); return;
   }
   modalD = d;
   const info = getDay(d);
@@ -1746,7 +1746,7 @@ backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(
 
 document.getElementById("mReset").addEventListener("click", () => {
   if (!modalD) return;
-  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg("근무 수정이 잠겨 있어 되돌리지 않았어요."); renderAll(); return; }
+  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg((typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어 되돌리지 않았어요."); renderAll(); return; }
   const _shiftD = modalD;
   shiftDeleteLocalAndShare(curKey, _shiftD);
   closeModal();
@@ -1764,7 +1764,7 @@ document.getElementById("mSave").addEventListener("click", () => {
   } else {
     obj = {type:"off", route:"휴", time:"", car:"", note};
   }
-  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg("근무 수정이 잠겨 있어 저장하지 않았어요."); renderAll(); return; }
+  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg((typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어 저장하지 않았어요."); renderAll(); return; }
   const _shiftD = modalD;
   shiftSaveLocalAndShare(curKey, _shiftD, obj);
   closeModal();
@@ -1773,7 +1773,7 @@ document.getElementById("mSave").addEventListener("click", () => {
 
 /* ══════════════════════════════════════════════════════════════
    근무 수정 공유 저장소 + 편집 잠금 (jsonstorage.com · 가입 없음 · 마지막 저장 뒤 30일 보존)
-     · 기사 이름 + 날짜 단위로 모은다: "2026-12-14|하법진": { u: 저장시각, s: {type,route,time,car,note} }
+     · 기사 이름 + 날짜 단위로 모은다: "2026-12-14|최정환": { u: 저장시각, s: {type,route,time,car,note} }
        지운 것은 { u: 저장시각, x: 1 }
      · 더 최근(u) 것을 쓴다. 이 폰 저장(shift:… / gj:shift:…)은 그대로 두고 합쳐서 보여 준다.
        인터넷이 안 되면 마지막으로 받아 둔 공유 값과 이 폰 값을 보여 준다.
@@ -1785,6 +1785,8 @@ const SHIFT_SHARED_BIN = {"id":"hQCNbMVxAWt8E2","key":"AWUagcINemApgx83Iyj6J3RuD
 const SHIFT_SETTINGS_BIN = {"id":"wfH28yb9fYmdAe"};
 const SHIFT_NS = (typeof NS !== "undefined") ? NS : "";
 const SHIFT_BASE_NAME = (typeof BASE_OWNER_NAME !== "undefined") ? BASE_OWNER_NAME : "";
+const SHIFT_EDIT_OWNER_ONLY = true;   // 근무 수정은 지정한 기사 이름일 때만 (다른 이름은 보기 전용)
+const SHIFT_EDIT_OWNER_NAME = "최정환";   // 광주: 기존 명단의 최정환 이름만
 const SHIFT_LEGACY_MONTH = "2026-12";
 const SHIFT_CACHE_KEY = SHIFT_NS + "shiftShared:cache";
 const SHIFT_UNLOCK_KEY = "shiftEdit:unlock";          // 이 폰에서 PIN 을 맞혔다는 표시(해시만)
@@ -1812,6 +1814,26 @@ function shiftEscHtml(s){
 function shiftSharedPad2(n){ n = Number(n); return (n < 10 ? "0" : "") + n; }
 function shiftSharedKeyOf(mk, d, name){ return String(mk) + "-" + shiftSharedPad2(d) + "|" + String(name || ""); }
 function shiftSharedBinId(){ return (SHIFT_SHARED_BIN && SHIFT_SHARED_BIN.id) ? SHIFT_SHARED_BIN.id : ""; }
+/* ── 지정한 기사 이름 전용 제한 ── */
+function shiftIsOwnerName(name){ return !!SHIFT_EDIT_OWNER_NAME && String(name || "") === SHIFT_EDIT_OWNER_NAME; }
+function shiftEditViewName(){
+  try { if (typeof meName !== "undefined" && meName) return String(meName); } catch(e){}
+  if (SHIFT_BASE_NAME){ try { const p = mePerson(); if (p) return p.name; } catch(e){} }
+  return "";
+}
+function shiftMeName(){ return shiftEditViewName(); }
+function shiftOwnerAllowedKey(key){ return shiftIsOwnerName(String(key || "").split("|")[1] || ""); }
+function shiftEditNameBlocked(){ return SHIFT_EDIT_OWNER_ONLY && !shiftIsOwnerName(shiftMeName()); }
+function shiftEditDenyMsg(){
+  if (!shiftEditIsUnlocked()) return "근무 수정이 잠겨 있어요. 잠금 숫자를 먼저 풀어 주세요.";
+  if (shiftEditNameBlocked()){
+    const nm = shiftEditViewName();
+    return (nm ? ("지금은 " + nm + " 님 이름이에요. ") : "아직 이름을 고르지 않았어요. ")
+      + "근무 수정은 " + SHIFT_EDIT_OWNER_NAME + " 님만 할 수 있어요. 위에서 " + SHIFT_EDIT_OWNER_NAME + " 이름을 고르면 수정할 수 있어요.";
+  }
+  if (!shiftSharedOnline) return "인터넷이 연결되면 근무 수정이 열려요.";
+  return "지금은 근무 수정을 할 수 없어요.";
+}
 function shiftTypeOf(t){ return t === "off" ? "off" : (t === "special" ? "special" : "work"); }
 function shiftSharedCleanRec(e){
   if (!e || typeof e !== "object") return null;
@@ -1893,6 +1915,7 @@ function shiftSharedFit(d, keepKey){
 function shiftSharedPush(key, rec){
   const id = shiftSharedBinId();
   if (!id || !SHIFT_SHARED_BIN.key) return Promise.resolve("fail");
+  if (SHIFT_EDIT_OWNER_ONLY && (!shiftOwnerAllowedKey(key) || !shiftEditCanEdit())) return Promise.resolve("denied");   // 지정한 이름 항목만 · 잠금 푼 그 이름일 때만
   const job = function(){
     return fetch(SHIFT_SHARED_API + id, { method: "GET", cache: "no-store" })
       .then(function(res){
@@ -2024,7 +2047,7 @@ function shiftEditIsUnlocked(){
   if (!cfg || !cfg.hash) return false;
   try { return localStorage.getItem(SHIFT_UNLOCK_KEY) === cfg.hash; } catch(e){ return false; }
 }
-function shiftEditCanEdit(){ return shiftEditIsUnlocked() && shiftSharedOnline; }
+function shiftEditCanEdit(){ return shiftEditIsUnlocked() && shiftSharedOnline && !shiftEditNameBlocked(); }
 function shiftEditFetchCfg(){
   const id = (SHIFT_SETTINGS_BIN && SHIFT_SETTINGS_BIN.id) ? SHIFT_SETTINGS_BIN.id : "";
   if (!id){
@@ -2073,6 +2096,7 @@ function shiftSaveLocalAndShare(mk, d, obj){
   const p = mePerson();
   const name = p ? p.name : (SHIFT_BASE_NAME || "");
   if (!name) return false;
+  if (!shiftEditCanEdit()){ shiftSetEditMsg(shiftEditDenyMsg()); renderAll(); return false; }
   const clean = shiftSharedCleanRec({ u: 1, s: obj });
   if (!clean || !clean.s) return false;
   const u = Math.max(Date.now(), shiftSharedMaxU() + 1);
@@ -2092,6 +2116,7 @@ function shiftDeleteLocalAndShare(mk, d){
   const p = mePerson();
   const name = p ? p.name : (SHIFT_BASE_NAME || "");
   if (!name) return false;
+  if (!shiftEditCanEdit()){ shiftSetEditMsg(shiftEditDenyMsg()); renderAll(); return false; }
   const u = Math.max(Date.now(), shiftSharedMaxU() + 1);
   clearMySaved(mk, d);
   try { localStorage.setItem(mySaveKey(mk, d), JSON.stringify({ x: 1, u: u })); } catch(e){}
@@ -2135,6 +2160,7 @@ function shiftUploadCandidates(){
     }
   } catch(e){}
   const addCand = function(mk, d, name, local, localKey, isLegacy){
+    if (SHIFT_EDIT_OWNER_ONLY && !shiftIsOwnerName(name)) return;   // 지정한 기사 이름 항목만 올린다
     const key = shiftSharedKeyOf(mk, d, name);
     if (seen[key]) return;
     const sh = shiftShared[key] || null;
@@ -2202,7 +2228,7 @@ function shiftDescribeCandidate(c){
   return md + " · " + (parts.length ? parts.join(", ") : shiftRecSummary(c.rec));
 }
 function shiftUploadRun(){
-  if (!shiftEditCanEdit()){ shiftSetEditMsg("근무 수정 잠금을 먼저 풀어 주세요."); renderAll(); return; }
+  if (!shiftEditCanEdit()){ shiftSetEditMsg(shiftEditDenyMsg()); renderAll(); return; }
   shiftSharedFetch(true).then(function(){
     renderAll();
     const cands = shiftUploadCandidates();
@@ -2254,7 +2280,7 @@ function shiftDetailActionsHtml(){
     return '<div class="d-actions">'
       + '<button type="button" class="btn" id="editDayBtn" data-locked="1">🔒 근무 수정 잠김 · 풀기</button>'
       + '</div>'
-      + '<div class="shift-lock-hint" id="shiftLockHint">근무 수정은 하법진 님만 할 수 있어요. 잠금 숫자 네 자리를 넣으면 열려요.</div>'
+      + '<div class="shift-lock-hint" id="shiftLockHint">근무 수정은 ' + SHIFT_EDIT_OWNER_NAME + ' 님만 할 수 있어요. 잠금 숫자 네 자리를 넣으면 열려요.</div>'
       + (shiftEditMsg ? '<div class="shift-edit-msg" id="shiftEditMsg">' + shiftEscHtml(shiftEditMsg) + '</div>' : "");
   }
   if (!shiftSharedOnline){
@@ -2264,12 +2290,23 @@ function shiftDetailActionsHtml(){
       + '</div>'
       + '<div class="shift-lock-hint" id="shiftLockHint">인터넷이 없어 마지막으로 받아 둔 근무표를 보여 주고 있어요. 연결되면 수정이 열려요.</div>';
   }
+  if (shiftEditNameBlocked()){
+    const nm = shiftEditViewName();
+    const owner = shiftEscHtml(SHIFT_EDIT_OWNER_NAME);
+    const who = nm ? ("지금은 " + shiftEscHtml(nm) + " 님 이름으로 보고 있어요.") : "아직 이름을 고르지 않았어요.";
+    return '<div class="d-actions">'
+      + '<button type="button" class="btn" id="editDayBtn" data-locked="1" data-readonly="1">🔒 보기 전용 · ' + owner + ' 님만 수정할 수 있어요</button>'
+      + '<button type="button" class="btn" id="lockBtn">잠그기</button>'
+      + '</div>'
+      + '<div class="shift-lock-hint" id="shiftLockHint">' + who + ' 근무·메모 수정은 ' + owner + ' 님 이름일 때만 열려요. 위 이름 칩에서 ' + owner + ' 님을 고르면 수정할 수 있어요.</div>'
+      + (shiftEditMsg ? '<div class="shift-edit-msg" id="shiftEditMsg">' + shiftEscHtml(shiftEditMsg) + '</div>' : "");
+  }
   const cands = shiftUploadCandidates();
   return '<div class="d-actions">'
     + '<button type="button" class="btn primary" id="editDayBtn">근무·메모 수정</button>'
     + '<button type="button" class="btn" id="lockBtn">잠그기</button>'
     + '</div>'
-    + '<div class="shift-lock-hint" id="shiftLockHint">🔓 이 폰은 근무 수정이 열려 있어요(하법진 님 전용).</div>'
+    + '<div class="shift-lock-hint" id="shiftLockHint">🔓 이 폰은 근무 수정이 열려 있어요. ' + shiftEscHtml(SHIFT_EDIT_OWNER_NAME) + ' 님 이름일 때만 수정할 수 있어요.</div>'
     + (cands.length ? '<div class="shift-upbar" id="shiftUpBar">'
         + '<div class="shift-upbar-t">이 폰에만 있는 고친 근무 ' + cands.length + '건이 있어요.</div>'
         + '<button type="button" class="btn primary" id="shiftUpBtn">이 폰에 고친 것 올리기</button>'
@@ -2280,6 +2317,7 @@ function bindShiftDetailActions(d){
   const eb = document.getElementById("editDayBtn");
   if (eb) eb.addEventListener("click", function(){
     if (!shiftEditIsUnlocked()){ openPinSheet(); return; }
+    if (shiftEditNameBlocked()){ shiftSetEditMsg(shiftEditDenyMsg()); renderAll(); return; }
     if (!shiftSharedOnline){ shiftSetEditMsg("인터넷이 연결되면 근무 수정이 열려요."); renderAll(); return; }
     if (!shiftEditCanEdit()){ openPinSheet(); return; }
     openModal(d);
