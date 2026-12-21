@@ -701,6 +701,16 @@
     .car-btn{min-height:54px;margin-top:5px}
     .car-no{font-size:29px}
   }
+
+  /* 근무 수정 공유·잠금 */
+  .shift-lock-hint{margin-top:8px;font-size:12px;line-height:1.5;color:var(--soft)}
+  .shift-edit-msg{margin-top:8px;font-size:12px;line-height:1.5;color:var(--soft);white-space:pre-line}
+  .shift-upbar{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+  .shift-upbar-t{font-size:13px;font-weight:600}
+  .pin-row{display:flex;gap:8px;align-items:center;padding:4px 0 12px}
+  .pin-input{flex:1;min-width:0;font-size:24px;letter-spacing:8px;text-align:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+  .pin-msg{min-height:18px;font-size:12px;color:var(--soft);padding-bottom:6px}
+  .pin-msg.err{color:var(--off)}
 </style>
 <script>
 
@@ -851,6 +861,27 @@
       <button type="button" class="btn-cancel" id="mCancel">취소</button>
       <button type="button" class="btn-reset" id="mReset">원래대로</button>
       <button type="button" class="btn-save" id="mSave">저장</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 근무 수정 잠금 (숫자 네 자리 PIN — 값은 설정 저장칸에 해시로만 있다) -->
+<div class="sheet-backdrop" id="pinBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="근무 수정 잠금 풀기">
+    <div class="sheet-head" id="pinHead">
+      <div class="sh-title">근무 수정 잠금 풀기</div>
+      <button type="button" class="sh-x" id="pinClose" aria-label="닫기">✕</button>
+      <div class="sh-sub" style="grid-column:1/-1;font-size:12px;color:var(--soft);margin-top:6px">
+        하법진 님이 정한 숫자 네 자리를 넣으면 이 폰에서 근무 수정이 열려요.</div>
+    </div>
+    <div class="sheet-body">
+      <div class="pin-row">
+        <input type="password" class="pin-input" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="잠금 숫자 네 자리">
+      </div>
+      <div class="pin-msg" id="pinMsg"></div>
+      <button type="button" class="btn primary" id="pinSubmit" style="width:100%">잠금 풀기</button>
+      <div class="sheet-note" style="margin-top:12px">한 번 맞게 넣으면 이 폰은 다시 묻지 않아요. 다른 폰에서는 근무를 고칠 수 없어요.</div>
     </div>
   </div>
 </div>
@@ -1261,13 +1292,13 @@ function dayFromRoster(p, d){
 function rawDayFor(p, d){
   if (!p || isBasePerson(p)){
     const base = (cur.base && cur.base[d]) || {type:"off", route:"휴무", time:"", car:""};
-    const saved = savedFor(curKey, d);                        // 하법진 님 키(옛 12월 키 포함)
-    if (saved) return {...base, ...saved, edited:true};
+    const ov = shiftPickOverride(curKey, d, BASE_OWNER_NAME);   // 이 폰 값·공유 값 중 더 최근 것
+    if (ov) return {...base, ...ov, edited:true};
     return {...base, note: base.note || ""};
   }
   const base = dayFromRoster(p, d);
-  const saved = readJSON(personSaveKey(curKey, p.name, d));   // 그 기사 키
-  if (saved) return {...base, ...saved, edited:true};
+  const ov = shiftPickOverride(curKey, d, p.name);
+  if (ov) return {...base, ...ov, edited:true};
   return base;
 }
 
@@ -1492,10 +1523,8 @@ function renderDetail(){
       <div class="rfoot">이달 근무일수 · ${cur.roster.map(p => `${isMe(p) ? `<b>${p.name}</b>` : p.name} ${monthWorkDays(p)}일`).join(" · ")}</div>
     </div>
     <div class="d-note ${info.note ? "show" : ""}">📝 ${info.note || ""}</div>
-    <div class="d-actions">
-      <button type="button" class="btn primary" id="editDayBtn">근무·메모 수정</button>
-    </div>`;
-  document.getElementById("editDayBtn").addEventListener("click", () => openModal(d));
+    ${shiftDetailActionsHtml()}`;
+  bindShiftDetailActions(d);
 }
 
 function renderChips(){
@@ -1752,6 +1781,9 @@ function setModalType(t){
 }
 
 function openModal(d){
+  if (typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()){
+    shiftSetEditMsg("근무 수정이 잠겨 있어요. 잠금 숫자를 먼저 풀어 주세요."); renderAll(); return;
+  }
   modalD = d;
   const info = getDay(d);
   const dow = DOW[mm(d).getDay()];
@@ -1773,7 +1805,9 @@ backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(
 
 document.getElementById("mReset").addEventListener("click", () => {
   if (!modalD) return;
-  clearMySaved(curKey, modalD);   // 지금 '나'의 저장값만 지운다
+  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg("근무 수정이 잠겨 있어 되돌리지 않았어요."); renderAll(); return; }
+  const _shiftD = modalD;
+  shiftDeleteLocalAndShare(curKey, _shiftD);
   closeModal();
   renderAll();
 });
@@ -1787,10 +1821,589 @@ document.getElementById("mSave").addEventListener("click", () => {
     car: modalType === "work" ? mCar.value.trim() : "",
     note: mNote.value.trim()
   };
-  localStorage.setItem(mySaveKey(curKey, modalD), JSON.stringify(obj));
+  if (!shiftEditCanEdit()){ closeModal(); shiftSetEditMsg("근무 수정이 잠겨 있어 저장하지 않았어요."); renderAll(); return; }
+  const _shiftD = modalD;
+  shiftSaveLocalAndShare(curKey, _shiftD, obj);
   closeModal();
   renderAll();
 });
+
+/* ══════════════════════════════════════════════════════════════
+   근무 수정 공유 저장소 + 편집 잠금 (jsonstorage.com · 가입 없음 · 마지막 저장 뒤 30일 보존)
+     · 기사 이름 + 날짜 단위로 모은다: "2026-12-14|하법진": { u: 저장시각, s: {type,route,time,car,note} }
+       지운 것은 { u: 저장시각, x: 1 }
+     · 더 최근(u) 것을 쓴다. 이 폰 저장(shift:… / gj:shift:…)은 그대로 두고 합쳐서 보여 준다.
+       인터넷이 안 되면 마지막으로 받아 둔 공유 값과 이 폰 값을 보여 준다.
+     · 근무 저장·삭제는 편집 잠금(PIN)을 푼 폰에서만 된다. 잠금은 설정 저장칸에 해시로만 있다.
+     · 배차표 원본·점검 기록·사진은 건드리지 않는다.
+   ══════════════════════════════════════════════════════════════ */
+const SHIFT_SHARED_API = "https://jsonstorage.com/";
+const SHIFT_SHARED_BIN = {"id":"hQCNbMVxAWt8E2","key":"AWUagcINemApgx83Iyj6J3RuDacC6ict"};
+const SHIFT_SETTINGS_BIN = {"id":"wfH28yb9fYmdAe"};
+const SHIFT_NS = (typeof NS !== "undefined") ? NS : "";
+const SHIFT_BASE_NAME = (typeof BASE_OWNER_NAME !== "undefined") ? BASE_OWNER_NAME : "";
+const SHIFT_LEGACY_MONTH = "2026-12";
+const SHIFT_CACHE_KEY = SHIFT_NS + "shiftShared:cache";
+const SHIFT_UNLOCK_KEY = "shiftEdit:unlock";          // 이 폰에서 PIN 을 맞혔다는 표시(해시만)
+const SHIFT_CFG_CACHE_KEY = "shiftEdit:settings";     // 설정 칸 해시 사본(솔트·해시만)
+const SHIFT_SHARED_MAX = 100800;                      // 칸 하나 100KB 한도 안
+const SHIFT_LEGACY_SEED = {
+  "14": {type:"work", route:"전주", time:"08:45", car:"6791", note:""},
+  "15": {type:"work", route:"용인", time:"07:40", car:"6791", note:""},
+  "16": {type:"work", route:"용인", time:"09:35", car:"6906", note:"휴"}
+};
+const shiftShared = {};         // "YYYY-MM-DD|이름" -> {u, s} | {u, x:1}
+let shiftSharedOnline = false;  // 공유 저장칸에서 마지막으로 받아 왔는지
+let shiftSharedSynced = false;
+let shiftSharedLoading = null;
+let shiftSharedChain = Promise.resolve();
+let shiftEditCfg = null;        // {alg, salt, hash} — PIN 평문은 어디에도 없다
+let shiftEditMsg = "";
+
+function shiftSetEditMsg(t){ shiftEditMsg = t || ""; }
+function shiftEscHtml(s){
+  return String(s || "").replace(/[&<>"]/g, function(c){
+    return ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c];
+  });
+}
+function shiftSharedPad2(n){ n = Number(n); return (n < 10 ? "0" : "") + n; }
+function shiftSharedKeyOf(mk, d, name){ return String(mk) + "-" + shiftSharedPad2(d) + "|" + String(name || ""); }
+function shiftSharedBinId(){ return (SHIFT_SHARED_BIN && SHIFT_SHARED_BIN.id) ? SHIFT_SHARED_BIN.id : ""; }
+function shiftTypeOf(t){ return t === "off" ? "off" : (t === "special" ? "special" : "work"); }
+function shiftSharedCleanRec(e){
+  if (!e || typeof e !== "object") return null;
+  const u = Number(e.u) || 0;
+  if (!(u > 0)) return null;
+  if (e.x) return { u: u, x: 1 };
+  const s = e.s;
+  if (!s || typeof s !== "object") return null;
+  return { u: u, s: {
+    type: shiftTypeOf(s.type),
+    route: typeof s.route === "string" ? s.route.slice(0, 60) : "",
+    time: typeof s.time === "string" ? s.time.slice(0, 20) : "",
+    car: typeof s.car === "string" ? s.car.slice(0, 20) : "",
+    note: typeof s.note === "string" ? s.note.slice(0, 200) : ""
+  }};
+}
+function shiftSharedClean(raw){
+  const out = {};
+  if (!raw || typeof raw !== "object" || !raw.d || typeof raw.d !== "object") return out;
+  Object.keys(raw.d).forEach(function(k){
+    if (!/^\d{4}-\d{2}-\d{2}\|.{1,20}$/.test(k)) return;
+    const r = shiftSharedCleanRec(raw.d[k]);
+    if (r) out[k] = r;
+  });
+  return out;
+}
+function shiftSharedMaxU(){
+  let m = 0;
+  Object.keys(shiftShared).forEach(function(k){
+    const u = shiftShared[k] && shiftShared[k].u;
+    if (u > m) m = u;
+  });
+  return m;
+}
+function shiftSharedReadCache(){
+  try {
+    const raw = localStorage.getItem(SHIFT_CACHE_KEY);
+    if (!raw) return {};
+    return shiftSharedClean(JSON.parse(raw));
+  } catch(e){ return {}; }
+}
+function shiftSharedWriteCache(d){
+  try { localStorage.setItem(SHIFT_CACHE_KEY, JSON.stringify({ v: 1, d: d })); } catch(e){}
+}
+function shiftSharedFetch(force){
+  const id = shiftSharedBinId();
+  if (!id){ shiftSharedOnline = false; return Promise.resolve(shiftShared); }
+  if (shiftSharedLoading) return shiftSharedLoading;
+  if (shiftSharedSynced && !force) return Promise.resolve(shiftShared);
+  shiftSharedLoading = fetch(SHIFT_SHARED_API + id, { method: "GET", cache: "no-store" })
+    .then(function(res){
+      if (res.status === 404) return { v: 1, d: {} };   // 만료 → 받은 값 없음으로 본다
+      if (!res.ok) throw new Error("http-" + res.status);
+      return res.json();
+    })
+    .then(function(raw){
+      const d = shiftSharedClean(raw);
+      Object.keys(shiftShared).forEach(function(k){ delete shiftShared[k]; });
+      Object.keys(d).forEach(function(k){ shiftShared[k] = d[k]; });
+      shiftSharedSynced = true; shiftSharedOnline = true;
+      shiftSharedWriteCache(shiftShared);
+      return shiftShared;
+    })
+    .catch(function(){ shiftSharedOnline = false; return shiftShared; })
+    .then(function(x){ shiftSharedLoading = null; return x; }, function(e){ shiftSharedLoading = null; throw e; });
+  return shiftSharedLoading;
+}
+function shiftSharedFit(d, keepKey){
+  let body = JSON.stringify({ v: 1, d: d });
+  if (body.length <= SHIFT_SHARED_MAX) return body;
+  const keys = Object.keys(d).filter(function(k){ return k !== keepKey; })
+    .sort(function(a, b){ return ((d[a] && d[a].u) || 0) - ((d[b] && d[b].u) || 0); });
+  while (keys.length && body.length > SHIFT_SHARED_MAX){
+    delete d[keys.shift()];
+    body = JSON.stringify({ v: 1, d: d });
+  }
+  return body;
+}
+function shiftSharedPush(key, rec){
+  const id = shiftSharedBinId();
+  if (!id || !SHIFT_SHARED_BIN.key) return Promise.resolve("fail");
+  const job = function(){
+    return fetch(SHIFT_SHARED_API + id, { method: "GET", cache: "no-store" })
+      .then(function(res){
+        if (res.status === 404) throw new Error("gone");
+        if (!res.ok) throw new Error("http-" + res.status);
+        return res.json();
+      })
+      .then(function(raw){
+        const d = shiftSharedClean(raw);
+        const cur = d[key];
+        if (cur && cur.u > rec.u){
+          shiftShared[key] = cur;      // 공유 값이 더 최근 → 덮어쓰지 않는다
+          shiftSharedSynced = true; shiftSharedOnline = true;
+          shiftSharedWriteCache(shiftShared);
+          return "newer";
+        }
+        d[key] = rec;
+        const body = shiftSharedFit(d, key);
+        return fetch(SHIFT_SHARED_API + id, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-Bin-Key": SHIFT_SHARED_BIN.key },
+          body: body
+        }).then(function(res){
+          if (!res.ok) throw new Error("put-" + res.status);
+          Object.keys(shiftShared).forEach(function(k){ delete shiftShared[k]; });
+          Object.keys(d).forEach(function(k){ shiftShared[k] = d[k]; });
+          shiftSharedSynced = true; shiftSharedOnline = true;
+          shiftSharedWriteCache(shiftShared);
+          return "ok";
+        });
+      })
+      .catch(function(err){
+        if (err && err.name === "TypeError") shiftSharedOnline = false;
+        return "fail";
+      });
+  };
+  const next = shiftSharedChain.catch(function(){}).then(job);
+  shiftSharedChain = next.catch(function(){});
+  return next;
+}
+/* ── 이 폰 저장값과 공유 값 합치기 ── */
+function shiftLocalNormalize(o){
+  if (!o || typeof o !== "object") return null;
+  const u = Number(o.u) || 0;
+  if (o.x) return { u: u, x: 1 };
+  return { u: u, s: {
+    type: shiftTypeOf(o.type),
+    route: typeof o.route === "string" ? o.route : "",
+    time: typeof o.time === "string" ? o.time : "",
+    car: typeof o.car === "string" ? o.car : "",
+    note: typeof o.note === "string" ? o.note : ""
+  }};
+}
+function shiftLocalRec(mk, d, name){
+  let raw = null;
+  try {
+    if (SHIFT_BASE_NAME && name === SHIFT_BASE_NAME){
+      raw = localStorage.getItem(saveKey(mk, d));
+      if (!raw && mk === SHIFT_LEGACY_MONTH) raw = localStorage.getItem(LEGACY_PREFIX + d);
+    } else {
+      raw = localStorage.getItem(personSaveKey(mk, name, d));
+    }
+  } catch(e){}
+  if (!raw) return null;
+  try { return shiftLocalNormalize(JSON.parse(raw)); } catch(e){ return null; }
+}
+function shiftPickOverride(mk, d, name){
+  const loc = shiftLocalRec(mk, d, name);
+  const sh = shiftShared[shiftSharedKeyOf(mk, d, name)] || null;
+  let pick = null;
+  if (sh && (!loc || sh.u > loc.u)) pick = sh;
+  else if (loc) pick = loc;
+  if (!pick || pick.x) return null;
+  return pick.s || null;
+}
+/* ── 편집 잠금(PIN) — 해시·솔트는 설정 저장칸에만 있고 HTML·화면에는 숫자가 없다 ── */
+function shiftSha256Hex(str){
+  function rr(v, n){ return (v >>> n) | (v << (32 - n)); }
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+             0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+             0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+             0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+             0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+             0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+             0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+             0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const m = unescape(encodeURIComponent(String(str)));
+  const l = m.length, bitLen = l * 8;
+  const total = (((l + 1 + 8) + 63) >> 6) << 6;
+  const msg = new Uint8Array(total);
+  for (let i = 0; i < l; i++) msg[i] = m.charCodeAt(i);
+  msg[l] = 0x80;
+  msg[total - 4] = (bitLen >>> 24) & 255; msg[total - 3] = (bitLen >>> 16) & 255;
+  msg[total - 2] = (bitLen >>> 8) & 255; msg[total - 1] = bitLen & 255;
+  const w = new Uint32Array(64);
+  for (let off = 0; off < total; off += 64){
+    for (let i = 0; i < 16; i++){
+      w[i] = ((msg[off + i * 4] << 24) | (msg[off + i * 4 + 1] << 16) | (msg[off + i * 4 + 2] << 8) | msg[off + i * 4 + 3]) >>> 0;
+    }
+    for (let i = 16; i < 64; i++){
+      const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = H[0], b = H[1], c = H[2], dd = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++){
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (dd + t1) >>> 0; dd = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + dd) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  return H.map(function(x){ return ("00000000" + x.toString(16)).slice(-8); }).join("");
+}
+function shiftEditReadCfgCache(){
+  try {
+    const o = JSON.parse(localStorage.getItem(SHIFT_CFG_CACHE_KEY) || "null");
+    return (o && o.hash && o.salt) ? { alg: o.alg || "sha256", salt: String(o.salt), hash: String(o.hash) } : null;
+  } catch(e){ return null; }
+}
+function shiftEditIsUnlocked(){
+  const cfg = shiftEditCfg || shiftEditReadCfgCache();
+  if (!cfg || !cfg.hash) return false;
+  try { return localStorage.getItem(SHIFT_UNLOCK_KEY) === cfg.hash; } catch(e){ return false; }
+}
+function shiftEditCanEdit(){ return shiftEditIsUnlocked() && shiftSharedOnline; }
+function shiftEditFetchCfg(){
+  const id = (SHIFT_SETTINGS_BIN && SHIFT_SETTINGS_BIN.id) ? SHIFT_SETTINGS_BIN.id : "";
+  if (!id){
+    if (!shiftEditCfg) shiftEditCfg = shiftEditReadCfgCache();
+    return Promise.resolve(shiftEditCfg);
+  }
+  return fetch(SHIFT_SHARED_API + id, { method: "GET", cache: "no-store" })
+    .then(function(res){
+      if (!res.ok) throw new Error("http-" + res.status);
+      return res.json();
+    })
+    .then(function(raw){
+      const p = raw && raw.d && raw.d.pin;
+      if (!p || p.alg !== "sha256" || typeof p.salt !== "string" ||
+          !/^[0-9a-f]{1,128}$/.test(p.salt) || typeof p.hash !== "string" || !/^[0-9a-f]{64}$/.test(p.hash)){
+        shiftEditCfg = null;
+        try { localStorage.removeItem(SHIFT_CFG_CACHE_KEY); } catch(e){}
+        return null;
+      }
+      shiftEditCfg = { alg: "sha256", salt: p.salt, hash: p.hash };
+      try { localStorage.setItem(SHIFT_CFG_CACHE_KEY, JSON.stringify(shiftEditCfg)); } catch(e){}
+      return shiftEditCfg;
+    })
+    .catch(function(){ if (!shiftEditCfg) shiftEditCfg = shiftEditReadCfgCache(); return shiftEditCfg; });
+}
+function shiftVerifyPin(pin){
+  pin = String(pin || "").trim();
+  if (!/^\d{4}$/.test(pin)) return Promise.resolve(false);
+  const ready = (shiftEditCfg && shiftEditCfg.hash) ? Promise.resolve(shiftEditCfg) : shiftEditFetchCfg();
+  return ready.then(function(cfg){
+    if (!cfg || !cfg.hash || !cfg.salt) return false;
+    const h = shiftSha256Hex(cfg.salt + ":" + pin);
+    if (h !== cfg.hash) return false;
+    try { localStorage.setItem(SHIFT_UNLOCK_KEY, cfg.hash); } catch(e){}
+    return true;
+  }).catch(function(){ return false; });
+}
+function shiftLockNow(){
+  try { localStorage.removeItem(SHIFT_UNLOCK_KEY); } catch(e){}
+  try { if (typeof closeModal === "function") closeModal(); } catch(e){}
+  shiftSetEditMsg("잠갔어요. 이 폰에서 근무 수정이 다시 잠겼어요.");
+  renderAll();
+}
+/* ── 저장 · 원래대로 (잠금을 푼 폰에서만 불린다) ── */
+function shiftSaveLocalAndShare(mk, d, obj){
+  const p = mePerson();
+  const name = p ? p.name : (SHIFT_BASE_NAME || "");
+  if (!name) return false;
+  const clean = shiftSharedCleanRec({ u: 1, s: obj });
+  if (!clean || !clean.s) return false;
+  const u = Math.max(Date.now(), shiftSharedMaxU() + 1);
+  const rec = { u: u, s: clean.s };
+  try { localStorage.setItem(mySaveKey(mk, d), JSON.stringify(Object.assign({}, clean.s, { u: u }))); } catch(e){ return false; }
+  const key = shiftSharedKeyOf(mk, d, name);
+  shiftSetEditMsg("");
+  shiftSharedPush(key, rec).then(function(r){
+    shiftSetEditMsg(r === "ok" ? "저장했어요 · 다른 기사 폰에도 보여요"
+      : (r === "newer" ? "공유된 더 최근 값이 있어 이 폰 저장만 남겼어요"
+      : "이 폰에 저장했어요 · 인터넷이 되면 다른 기사 폰에도 올라가요"));
+    renderAll();
+  });
+  return true;
+}
+function shiftDeleteLocalAndShare(mk, d){
+  const p = mePerson();
+  const name = p ? p.name : (SHIFT_BASE_NAME || "");
+  if (!name) return false;
+  const u = Math.max(Date.now(), shiftSharedMaxU() + 1);
+  clearMySaved(mk, d);
+  try { localStorage.setItem(mySaveKey(mk, d), JSON.stringify({ x: 1, u: u })); } catch(e){}
+  const rec = { u: u, x: 1 };
+  const key = shiftSharedKeyOf(mk, d, name);
+  shiftSetEditMsg("");
+  shiftSharedPush(key, rec).then(function(r){
+    shiftSetEditMsg(r === "ok" ? "원래대로 되돌렸어요 · 다른 기사 폰에도 보여요"
+      : (r === "newer" ? "공유된 더 최근 값이 있어 되돌리지 않았어요"
+      : "이 폰에서 원래대로 되돌렸어요 · 인터넷이 되면 다른 기사 폰에도 올라가요"));
+    renderAll();
+  });
+  return true;
+}
+/* ── 이 폰에 고친 것 올리기 (잠금을 푼 폰에서만) ── */
+function shiftRecEqual(a, b){
+  if (!a || !b) return false;
+  if (!!a.x !== !!b.x) return false;
+  if (a.x) return true;
+  const x = a.s || {}, y = b.s || {};
+  return (x.type || "") === (y.type || "") && (x.route || "") === (y.route || "") &&
+         (x.time || "") === (y.time || "") && (x.car || "") === (y.car || "") && (x.note || "") === (y.note || "");
+}
+function shiftRecSummary(rec){
+  if (!rec) return "";
+  if (rec.x) return "수정 지움(원래대로)";
+  const s = rec.s || {};
+  if (s.type === "off") return "휴무" + (s.note ? " 메모 " + s.note : "");
+  if (s.type === "special") return "특이 " + (s.route || "") + (s.note ? " 메모 " + s.note : "");
+  return (s.time || "") + " " + (s.route || "근무") + (s.car ? " " + s.car + "호" : " 차량 없음") + (s.note ? " 메모 " + s.note : "");
+}
+function shiftUploadCandidates(){
+  const out = [];
+  const seen = {};
+  const prefix = SHIFT_NS + "shift:";
+  let ks = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && k.indexOf(prefix) === 0) ks.push(k);
+    }
+  } catch(e){}
+  const addCand = function(mk, d, name, local, localKey, isLegacy){
+    const key = shiftSharedKeyOf(mk, d, name);
+    if (seen[key]) return;
+    const sh = shiftShared[key] || null;
+    if (!local.u){
+      if (sh) return;      // 시각 없는 예전 이 폰 값: 공유에 값이 있으면 공유가 더 최근
+    } else if (sh && sh.u >= local.u){
+      return;              // 공유 값이 더 최근이거나 이미 올라가 있음
+    } else if (sh && shiftRecEqual(sh, local)){
+      return;
+    }
+    seen[key] = 1;
+    out.push({ key: key, mk: mk, d: d, name: name, localKey: localKey, rec: local, old: sh, legacy: !!isLegacy });
+  };
+  ks.forEach(function(k){
+    const rest = k.slice(prefix.length);
+    const parts = rest.split(":");
+    let mk, d, name;
+    if (parts.length === 2){
+      if (!SHIFT_BASE_NAME) return;
+      mk = parts[0]; d = Number(parts[1]); name = SHIFT_BASE_NAME;
+    } else if (parts.length === 3){
+      mk = parts[0]; name = parts[1]; d = Number(parts[2]);
+    } else return;
+    if (!/^\d{4}-\d{2}$/.test(mk) || !(d >= 1 && d <= 31) || !name) return;
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return; }
+    const loc = shiftLocalNormalize(o);
+    if (!loc) return;
+    addCand(mk, d, name, loc, k, false);
+  });
+  if (typeof LEGACY_PREFIX !== "undefined" && SHIFT_BASE_NAME){
+    for (let d = 1; d <= 31; d++){
+      let raw = null;
+      try { raw = localStorage.getItem(LEGACY_PREFIX + d); } catch(e){}
+      if (!raw) continue;
+      let newRaw = null;
+      try { newRaw = localStorage.getItem(saveKey(SHIFT_LEGACY_MONTH, d)); } catch(e){}
+      if (newRaw) continue;                        // 새 키가 있으면 그 값이 기준
+      let o; try { o = JSON.parse(raw); } catch(e){ continue; }
+      const loc = shiftLocalNormalize(o);
+      if (!loc || loc.x) continue;
+      const seed = SHIFT_LEGACY_SEED[String(d)];
+      if (seed && shiftRecEqual(loc, { s: seed })) continue;   // 모든 폰에 깔린 기본값은 뺀다
+      addCand(SHIFT_LEGACY_MONTH, d, SHIFT_BASE_NAME, loc, saveKey(SHIFT_LEGACY_MONTH, d), true);
+    }
+  }
+  return out;
+}
+function shiftDescribeCandidate(c){
+  const md = Number(c.mk.slice(5, 7)) + "월 " + c.d + "일 " + c.name;
+  const old = c.old;
+  if (!old){
+    return md + " · " + shiftRecSummary(c.rec) + (c.rec.u ? "" : " (전에 이 폰에서 고친 값)");
+  }
+  if (c.rec.x) return md + " · " + shiftRecSummary(old) + " → 원래대로(수정 지움)";
+  if (old.x) return md + " · 지운 표시 → " + shiftRecSummary(c.rec);
+  const a = old.s || {}, b = c.rec.s || {};
+  const tt = function(t){ return t === "off" ? "휴무" : (t === "special" ? "특이" : "출근"); };
+  const parts = [];
+  if ((a.type || "") !== (b.type || "")) parts.push("출퇴근 " + tt(a.type) + " → " + tt(b.type));
+  if ((a.route || "") !== (b.route || "")) parts.push("노선 " + (a.route || "없음") + " → " + (b.route || "없음"));
+  if ((a.time || "") !== (b.time || "")) parts.push("출발 " + (a.time || "없음") + " → " + (b.time || "없음"));
+  if ((a.car || "") !== (b.car || "")) parts.push("차량 " + (a.car || "없음") + " → " + (b.car || "없음"));
+  if ((a.note || "") !== (b.note || "")) parts.push("메모 " + (a.note || "없음") + " → " + (b.note || "없음"));
+  return md + " · " + (parts.length ? parts.join(", ") : shiftRecSummary(c.rec));
+}
+function shiftUploadRun(){
+  if (!shiftEditCanEdit()){ shiftSetEditMsg("근무 수정 잠금을 먼저 풀어 주세요."); renderAll(); return; }
+  shiftSharedFetch(true).then(function(){
+    renderAll();
+    const cands = shiftUploadCandidates();
+    if (!cands.length){ shiftSetEditMsg("이 폰에 올릴 고친 근무가 없어요."); renderAll(); return; }
+    const lines = cands.slice(0, 12).map(shiftDescribeCandidate);
+    const more = cands.length > 12 ? ("\n… 외 " + (cands.length - 12) + "건") : "";
+    const ask = "이 폰에 있는 고친 근무 " + cands.length + "건을 다른 기사 폰에도 보이게 올릴까요?\n\n"
+      + lines.join("\n") + more
+      + "\n\n공유 저장칸에 더 최근 값이 있는 날짜는 덮어쓰지 않아요.";
+    if (!window.confirm(ask)) return;
+    const baseU = Math.max(Date.now(), shiftSharedMaxU() + 1);
+    let done = 0, failed = 0, skipped = 0, idx = 0;
+    const nextOne = function(){
+      if (idx >= cands.length){
+        shiftSetEditMsg("올렸어요 " + done + "건"
+          + (skipped ? " · 공유가 더 최근이라 건너뜀 " + skipped + "건" : "")
+          + (failed ? " · 못 올림 " + failed + "건(인터넷 되면 다시 시도)" : ""));
+        renderAll();
+        return;
+      }
+      const c = cands[idx++];
+      const u = baseU + idx;
+      const rec = c.rec.x ? { u: u, x: 1 } : { u: u, s: c.rec.s };
+      try {
+        localStorage.setItem(c.localKey, JSON.stringify(c.rec.x ? { x: 1, u: u } : Object.assign({}, c.rec.s, { u: u })));
+      } catch(e){}
+      shiftSharedPush(c.key, rec).then(function(r){
+        if (r === "ok") done++; else if (r === "newer") skipped++; else failed++;
+        nextOne();
+      });
+    };
+    nextOne();
+  });
+}
+function shiftSharedRetryPending(){
+  if (!shiftEditCanEdit()) return;
+  shiftUploadCandidates().filter(function(c){ return c.rec && c.rec.u > 0; }).forEach(function(c){
+    shiftSharedPush(c.key, c.rec).then(function(r){
+      if (r === "ok"){
+        shiftSetEditMsg("아까 못 올린 근무 " + Number(c.mk.slice(5, 7)) + "월 " + c.d + "일 " + c.name + " 올렸어요");
+      }
+      renderAll();
+    });
+  });
+}
+/* ── 상세 화면의 수정 버튼 자리 ── */
+function shiftDetailActionsHtml(){
+  if (!shiftEditIsUnlocked()){
+    return '<div class="d-actions">'
+      + '<button type="button" class="btn" id="editDayBtn" data-locked="1">🔒 근무 수정 잠김 · 풀기</button>'
+      + '</div>'
+      + '<div class="shift-lock-hint" id="shiftLockHint">근무 수정은 하법진 님만 할 수 있어요. 잠금 숫자 네 자리를 넣으면 열려요.</div>'
+      + (shiftEditMsg ? '<div class="shift-edit-msg" id="shiftEditMsg">' + shiftEscHtml(shiftEditMsg) + '</div>' : "");
+  }
+  if (!shiftSharedOnline){
+    return '<div class="d-actions">'
+      + '<button type="button" class="btn" id="editDayBtn" data-locked="1">🔒 오프라인 · 수정 잠김</button>'
+      + '<button type="button" class="btn" id="lockBtn">잠그기</button>'
+      + '</div>'
+      + '<div class="shift-lock-hint" id="shiftLockHint">인터넷이 없어 마지막으로 받아 둔 근무표를 보여 주고 있어요. 연결되면 수정이 열려요.</div>';
+  }
+  const cands = shiftUploadCandidates();
+  return '<div class="d-actions">'
+    + '<button type="button" class="btn primary" id="editDayBtn">근무·메모 수정</button>'
+    + '<button type="button" class="btn" id="lockBtn">잠그기</button>'
+    + '</div>'
+    + '<div class="shift-lock-hint" id="shiftLockHint">🔓 이 폰은 근무 수정이 열려 있어요(하법진 님 전용).</div>'
+    + (cands.length ? '<div class="shift-upbar" id="shiftUpBar">'
+        + '<div class="shift-upbar-t">이 폰에만 있는 고친 근무 ' + cands.length + '건이 있어요.</div>'
+        + '<button type="button" class="btn primary" id="shiftUpBtn">이 폰에 고친 것 올리기</button>'
+        + '</div>' : "")
+    + (shiftEditMsg ? '<div class="shift-edit-msg" id="shiftEditMsg">' + shiftEscHtml(shiftEditMsg) + '</div>' : "");
+}
+function bindShiftDetailActions(d){
+  const eb = document.getElementById("editDayBtn");
+  if (eb) eb.addEventListener("click", function(){
+    if (!shiftEditIsUnlocked()){ openPinSheet(); return; }
+    if (!shiftSharedOnline){ shiftSetEditMsg("인터넷이 연결되면 근무 수정이 열려요."); renderAll(); return; }
+    if (!shiftEditCanEdit()){ openPinSheet(); return; }
+    openModal(d);
+  });
+  const lb = document.getElementById("lockBtn");
+  if (lb) lb.addEventListener("click", function(){ shiftLockNow(); });
+  const ub = document.getElementById("shiftUpBtn");
+  if (ub) ub.addEventListener("click", function(){ shiftUploadRun(); });
+}
+/* ── PIN 넣는 시트 ── */
+function openPinSheet(){
+  const bd = document.getElementById("pinBackdrop");
+  const inp = document.getElementById("pinInput");
+  const msg = document.getElementById("pinMsg");
+  if (msg){ msg.textContent = ""; msg.className = "pin-msg"; }
+  if (inp) inp.value = "";
+  if (bd) bd.classList.add("show");
+  setTimeout(function(){ try { if (inp) inp.focus(); } catch(e){} }, 80);
+}
+function closePinSheet(){
+  const bd = document.getElementById("pinBackdrop");
+  if (bd) bd.classList.remove("show");
+}
+function pinSheetSubmit(){
+  const inp = document.getElementById("pinInput");
+  const msg = document.getElementById("pinMsg");
+  const v = inp ? String(inp.value || "").trim() : "";
+  if (!/^\d{4}$/.test(v)){
+    if (msg){ msg.textContent = "숫자 네 자리를 넣어 주세요"; msg.className = "pin-msg err"; }
+    return;
+  }
+  if (msg){ msg.textContent = "확인 중…"; msg.className = "pin-msg"; }
+  shiftVerifyPin(v).then(function(ok){
+    if (ok){
+      closePinSheet();
+      shiftSetEditMsg("잠금을 풀었어요. 이 폰에서만 기억해요.");
+      renderAll();
+      return;
+    }
+    if (msg){ msg.textContent = "숫자가 맞지 않아요"; msg.className = "pin-msg err"; }
+    if (inp){ inp.value = ""; try { inp.focus(); } catch(e){} }
+  });
+}
+(function bindPinSheet(){
+  const bd = document.getElementById("pinBackdrop");
+  if (!bd) return;
+  const c = document.getElementById("pinClose"); if (c) c.addEventListener("click", closePinSheet);
+  bd.addEventListener("click", function(e){ if (e.target === bd) closePinSheet(); });
+  const s = document.getElementById("pinSubmit"); if (s) s.addEventListener("click", pinSheetSubmit);
+  const i = document.getElementById("pinInput"); if (i) i.addEventListener("keydown", function(e){ if (e.key === "Enter") pinSheetSubmit(); });
+})();
+function shiftBoot(){
+  const cached = shiftSharedReadCache();
+  Object.keys(cached).forEach(function(k){ shiftShared[k] = cached[k]; });
+  if (!shiftEditCfg) shiftEditCfg = shiftEditReadCfgCache();
+  const afterAll = function(){
+    renderAll();
+    if (shiftSharedOnline && shiftEditIsUnlocked()) shiftSharedRetryPending();
+  };
+  shiftEditFetchCfg().then(function(){ renderAll(); });
+  shiftSharedFetch(true).then(afterAll);
+  window.addEventListener("online", function(){ shiftEditFetchCfg().then(function(){ renderAll(); }); shiftSharedFetch(true).then(afterAll); });
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden){ shiftEditFetchCfg().then(function(){ renderAll(); }); shiftSharedFetch(true).then(afterAll); }
+  });
+}
+shiftBoot();
 
 /* ── 전체 그리기 ── */
 function renderAll(){
