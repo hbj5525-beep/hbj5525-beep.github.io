@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f6b50">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192-579ccf22.png">
+<link rel="apple-touch-icon" href="icon-192-579ccf22.png">
+<title>2026년 12월 고정지출 수첩</title>
+<style>
+  :root{
+    --paper:#f7f2e8;
+    --paper-2:#fffdf7;
+    --ink:#1f2a26;
+    --ink-soft:#6b7770;
+    --line:#e2d9c6;
+    --accent:#1f6b50;
+    --accent-soft:#dcebe1;
+    --out:#b4452c;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(60,50,30,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#151a18;
+      --paper-2:#1c2320;
+      --ink:#eef2ee;
+      --ink-soft:#9aa8a0;
+      --line:#2c3531;
+      --accent:#6fc39b;
+      --accent-soft:#22352c;
+      --out:#f08a6f;
+      --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--paper);color:var(--ink);}
+  body{
+    font-family:Pretendard, system-ui, -apple-system, sans-serif;
+    padding:0 0 calc(28px + env(safe-area-inset-bottom));
+    max-width:720px;margin:0 auto;
+  }
+  .num{font-family:"JetBrains Mono", Pretendard, monospace;font-variant-numeric:tabular-nums;}
+
+  /* ── 머리 ── */
+  header{
+    background:var(--accent);color:#fff;padding:22px 20px 20px;
+    border-radius:0 0 22px 22px;box-shadow:var(--shadow);
+  }
+  .kicker{font-size:12px;letter-spacing:.18em;opacity:.8}
+  h1{font-family:"Do Hyeon", Pretendard, sans-serif;font-weight:400;font-size:23px;margin:6px 0 16px;letter-spacing:.01em}
+  .total{display:flex;align-items:baseline;gap:6px}
+  .total .won{font-size:34px;font-weight:700;letter-spacing:-.02em}
+  .total .unit{font-size:15px;opacity:.85}
+  .sub{margin-top:8px;font-size:13px;opacity:.85;display:flex;gap:14px;flex-wrap:wrap}
+  .bar{height:6px;background:rgba(255,255,255,.22);border-radius:99px;margin-top:14px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .25s}
+
+  /* ── 명세 ── */
+  .sheet{
+    background:var(--paper-2);margin:16px 14px 0;border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .day{
+    display:flex;gap:12px;padding:14px 14px 12px;border-bottom:1px dashed var(--line);
+    align-items:flex-start;
+  }
+  .day:last-child{border-bottom:0}
+  .date{
+    flex:0 0 46px;text-align:center;position:sticky;top:0;
+  }
+  .date b{display:block;font-family:"Do Hyeon", Pretendard, sans-serif;font-weight:400;font-size:19px;line-height:1;color:var(--accent)}
+  .date span{display:block;font-size:10px;color:var(--ink-soft);margin-top:3px}
+  .items{flex:1;min-width:0}
+  .item{display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;border-radius:8px}
+  .item + .item{border-top:1px solid var(--line)}
+  .tick{
+    flex:0 0 18px;height:18px;border:1.6px solid var(--line);border-radius:999px;
+    display:grid;place-items:center;font-size:11px;color:transparent;transition:.15s;
+  }
+  .item.done .tick{background:var(--accent);border-color:var(--accent);color:#fff}
+  .name{flex:1;min-width:0;font-size:14.5px;line-height:1.3}
+  .name small{display:block;font-size:11px;color:var(--ink-soft);margin-top:2px}
+  .amt-btn{
+    display:inline-flex;align-items:center;gap:4px;
+    background:transparent;border:1px solid transparent;border-radius:8px;
+    padding:4px 7px;margin:-4px -4px -4px 0;cursor:pointer;
+    font-size:14.5px;color:var(--out);white-space:nowrap;
+  }
+  .amt-btn:active{background:var(--accent-soft)}
+  .amt-btn .edit-hint{font-size:11px;opacity:.55}
+  .item.done .name,.item.done .amt-btn{color:var(--ink-soft);text-decoration:line-through;opacity:.65}
+
+  .dayfoot{font-size:11px;color:var(--ink-soft);margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+  .dayfoot b{color:var(--ink)}
+
+  /* ── 메모 ── */
+  .memo{
+    margin:14px 14px 0;padding:14px 16px;border-radius:14px;background:var(--accent-soft);
+    font-size:12.5px;line-height:1.6;color:var(--ink);
+  }
+  .memo b{color:var(--accent)}
+  footer{text-align:center;font-size:11px;color:var(--ink-soft);margin-top:18px;padding:0 20px;line-height:1.6}
+
+  /* ── 수정 모달 ── */
+  .backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;
+    align-items:flex-end;justify-content:center;z-index:50;padding:16px;
+    padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  }
+  .backdrop.open{display:flex}
+  .modal{
+    width:100%;max-width:440px;background:var(--paper-2);border-radius:20px;
+    padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.28);
+  }
+  .modal h2{margin:0 0 4px;font-size:17px;font-weight:700}
+  .modal .msub{font-size:12.5px;color:var(--ink-soft);margin-bottom:14px}
+  .modal .field{
+    display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);
+    border-radius:12px;padding:10px 14px;background:var(--paper);
+  }
+  .modal input{
+    flex:1;min-width:0;border:0;background:transparent;color:var(--ink);
+    font-size:22px;font-weight:700;outline:none;text-align:right;
+  }
+  .modal .unit{font-size:15px;color:var(--ink-soft)}
+  .modal .actions{display:flex;gap:8px;margin-top:16px}
+  .modal button{
+    flex:1;padding:12px;border-radius:12px;border:0;font-size:14.5px;font-weight:600;cursor:pointer;
+  }
+  .btn-cancel{background:var(--paper);color:var(--ink-soft)}
+  .btn-reset{background:var(--accent-soft);color:var(--accent);flex:0 0 auto;padding:12px 14px}
+  .btn-save{background:var(--accent);color:#fff}
+
+  @media (min-width:560px){
+    .sheet{display:grid;grid-template-columns:1fr 1fr;gap:0}
+    .day{border-bottom:1px dashed var(--line)}
+    .day:nth-last-child(2){border-bottom:0}
+    .backdrop{align-items:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">한 달에 나가는 돈</div>
+  <h1>2026년 12월 고정지출 수첩</h1>
+  <div class="total"><span class="won num" id="totalWon">0</span><span class="unit">원</span></div>
+  <div class="sub">
+    <span id="leftLine">남은 금액 <b class="num" id="leftWon">0</b>원</span>
+    <span id="doneLine">지급 <b class="num" id="doneWon">0</b>원</span>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+</header>
+
+<div class="sheet" id="sheet"></div>
+
+<div class="memo">
+  <b>전북은행 + 카카오뱅크 + KB국민은행</b> 확인분을 모두 합친 금액이에요. 15일·16일·25일·30일이 가장 무겁습니다.<br>
+  금액을 누르면 직접 고칠 수 있고, 고친 금액은 자동으로 합계에 반영돼요.
+</div>
+<footer>항목 이름을 누르면 이번 달 지급 표시가 되고,<br>금액을 누르면 숫자를 수정할 수 있습니다.</footer>
+
+<div class="backdrop" id="backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="mTitle">금액 수정</h2>
+    <div class="msub" id="mSub"></div>
+    <div class="field">
+      <input type="text" inputmode="numeric" id="mInput" class="num" placeholder="0">
+      <span class="unit">원</span>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-cancel" id="mCancel">취소</button>
+      <button type="button" class="btn-reset" id="mReset">원래대로</button>
+      <button type="button" class="btn-save" id="mSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {d:4,  id:"d04-1", name:"믿음주간보호", bank:"전북은행", amt:81680},
+  {d:6,  id:"d06-1", name:"대출 원리금", bank:"전북은행", amt:488074},
+  {d:11, id:"d11-1", name:"대출원리금상환", bank:"KB국민은행", amt:202251},
+  {d:14, id:"d14-1", name:"중신용대출", bank:"카카오뱅크", amt:273594},
+  {d:15, id:"d15-1", name:"하법진", bank:"카카오뱅크", amt:400000},
+  {d:15, id:"d15-2", name:"하정순", bank:"카카오뱅크", amt:100000},
+  {d:15, id:"d15-3", name:"대출이자상환", bank:"KB국민은행", amt:64933},
+  {d:16, id:"d16-1", name:"롯데카드", bank:"전북은행", amt:624640, cur:602050},
+  {d:16, id:"d16-2", name:"우체국대출 (지로 7건)", bank:"전북은행", amt:215020},
+  {d:16, id:"d16-3", name:"한화손해보험", bank:"전북은행", amt:64705},
+  {d:16, id:"d16-4", name:"메리츠화재", bank:"전북은행", amt:31660},
+  {d:23, id:"d23-1", name:"KT 통신요금", bank:"전북은행", amt:52800},
+  {d:23, id:"d23-2", name:"SKT 휴대폰 1", bank:"전북은행", amt:42000},
+  {d:23, id:"d23-3", name:"DB손해보험 (2건)", bank:"전북은행", amt:45990},
+  {d:23, id:"d23-4", name:"KT", bank:"전북은행", amt:19800},
+  {d:23, id:"d23-5", name:"SK브로드밴드", bank:"전북은행", amt:17600},
+  {d:23, id:"d23-6", name:"SKT 휴대폰 2", bank:"전북은행", amt:14400},
+  {d:25, id:"d25-1", name:"KB카드", bank:"카카오뱅크", amt:700000, cur:1192714},
+  {d:26, id:"d26-1", name:"삼성카드", bank:"전북은행", amt:99000},
+  {d:30, id:"d30-1", name:"아파트 관리비", bank:"전북은행", amt:186800},
+  {d:30, id:"d30-2", name:"도시가스", bank:"전북은행", amt:35590},
+  {d:30, id:"d30-3", name:"수도요금", bank:"전북은행", amt:29730},
+  {d:0,  id:"etc-1", name:"SMS 수수료", bank:"전북은행", amt:1000}
+];
+
+const won = n => n.toLocaleString("ko-KR");
+const PAID_KEY = id => "paid:" + id;
+const AMT_KEY = id => "amt:" + id;
+
+function getAmt(item){
+  const saved = localStorage.getItem(AMT_KEY(item.id));
+  if (saved !== null){
+    const n = Number(saved);
+    if (!Number.isNaN(n) && n >= 0) return n;
+  }
+  return item.cur !== undefined ? item.cur : item.amt;
+}
+
+const sheet = document.getElementById("sheet");
+const days = [...new Set(DATA.map(x=>x.d))].sort((a,b)=> (a===0?99:a)-(b===0?99:b));
+
+for (const d of days){
+  const rows = DATA.filter(x=>x.d===d);
+  const el = document.createElement("div");
+  el.className = "day";
+  el.dataset.day = d;
+  el.innerHTML = `
+    <div class="date">
+      <b>${d===0 ? "–" : d}</b>
+      <span>${d===0 ? "그 밖에" : "일"}</span>
+    </div>
+    <div class="items">
+      ${rows.map(r=>`
+        <div class="item" data-id="${r.id}">
+          <div class="tick">✓</div>
+          <div class="name">${r.name}<small>${r.bank}</small></div>
+          <button type="button" class="amt-btn num" data-edit="${r.id}" aria-label="${r.name} 금액 수정">
+            <span class="amt-val">${won(getAmt(r))}</span><span class="edit-hint">✎</span>
+          </button>
+        </div>`).join("")}
+      ${rows.length>1 ? `<div class="dayfoot">이날 합계 <b class="num" data-dayfoot="${d}">0</b>원</div>` : ""}
+    </div>`;
+  sheet.appendChild(el);
+}
+
+function refresh(){
+  let totalAll = 0;
+  let done = 0;
+  const daySums = {};
+
+  DATA.forEach(item=>{
+    const a = getAmt(item);
+    totalAll += a;
+    daySums[item.d] = (daySums[item.d] || 0) + a;
+    const rowEl = document.querySelector(`.item[data-id="${item.id}"]`);
+    if (!rowEl) return;
+    rowEl.querySelector(".amt-val").textContent = won(a);
+    const isDone = localStorage.getItem(PAID_KEY(item.id)) === "1";
+    rowEl.classList.toggle("done", isDone);
+    if (isDone) done += a;
+  });
+
+  document.querySelectorAll("[data-dayfoot]").forEach(el=>{
+    const d = Number(el.dataset.dayfoot);
+    el.textContent = won(daySums[d] || 0);
+  });
+
+  document.getElementById("totalWon").textContent = won(totalAll);
+  document.getElementById("doneWon").textContent = won(done);
+  document.getElementById("leftWon").textContent = won(totalAll - done);
+  document.getElementById("barFill").style.width = (totalAll? Math.round(done/totalAll*100):0) + "%";
+}
+
+// 모달 제어
+const backdrop = document.getElementById("backdrop");
+const mTitle = document.getElementById("mTitle");
+const mSub = document.getElementById("mSub");
+const mInput = document.getElementById("mInput");
+let editingItem = null;
+
+function openEdit(item){
+  editingItem = item;
+  mTitle.textContent = item.name;
+  mSub.textContent = `${item.d===0?"그 밖에":item.d+"일"} · ${item.bank} (원래 ${won(item.amt)}원)`;
+  mInput.value = String(getAmt(item));
+  backdrop.classList.add("open");
+  setTimeout(()=>{ mInput.focus(); mInput.select(); }, 30);
+}
+
+function closeEdit(){
+  backdrop.classList.remove("open");
+  editingItem = null;
+}
+
+document.getElementById("mCancel").addEventListener("click", closeEdit);
+backdrop.addEventListener("click", e=>{ if (e.target === backdrop) closeEdit(); });
+
+document.getElementById("mReset").addEventListener("click", ()=>{
+  if (!editingItem) return;
+  localStorage.removeItem(AMT_KEY(editingItem.id));
+  closeEdit();
+  refresh();
+});
+
+function saveEdit(){
+  if (!editingItem) return;
+  const raw = mInput.value.replace(/[^0-9]/g, "");
+  const n = raw === "" ? 0 : Number(raw);
+  if (n === editingItem.amt) localStorage.removeItem(AMT_KEY(editingItem.id));
+  else localStorage.setItem(AMT_KEY(editingItem.id), String(n));
+  closeEdit();
+  refresh();
+}
+
+document.getElementById("mSave").addEventListener("click", saveEdit);
+mInput.addEventListener("keydown", e=>{ if (e.key === "Enter") saveEdit(); });
+
+sheet.addEventListener("click", e=>{
+  const editBtn = e.target.closest("[data-edit]");
+  if (editBtn){
+    e.stopPropagation();
+    const item = DATA.find(x=>x.id===editBtn.dataset.edit);
+    if (item) openEdit(item);
+    return;
+  }
+  const el = e.target.closest(".item");
+  if(!el) return;
+  const k = PAID_KEY(el.dataset.id);
+  if (localStorage.getItem(k) === "1") localStorage.removeItem(k);
+  else localStorage.setItem(k, "1");
+  refresh();
+});
+
+refresh();
+</script>
+
+<script>
+/* 서비스워커: 설치형 웹앱으로 인식되게 한다. 캐시는 쓰지 않는다. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+
+</body>
+</html>

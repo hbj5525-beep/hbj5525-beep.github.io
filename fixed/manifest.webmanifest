@@ -1,0 +1,38 @@
+{
+ "name": "고정가계부",
+ "short_name": "고정가계부",
+ "description": "한 달에 나가는 고정지출을 적어 두는 수첩",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "theme_color": "#1f6b50",
+ "background_color": "#f7f2e8",
+ "icons": [
+  {
+   "src": "icon-192-579ccf22.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512-579ccf22.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-192-579ccf22.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-maskable-512-579ccf22.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
