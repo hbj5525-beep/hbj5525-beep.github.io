@@ -25,6 +25,7 @@
   · 페이지는 읽을 때 localStorage 의 spend:* 키를 모두 훑어 그린다.
   · 처음 열 때 아무 값도 쓰지 않는다(시작값 덮어쓰기 없음).
   · cats 는 분류 목록(＋ 분류 추가로 넣고 고치고 지운다). 없으면 아래 기본 8개를 쓴다.
+    ▲·▼ 버튼으로 분류 순서를 바꾸면 cats 배열 순서를 바꿔 저장한다(칩·고치기 창도 그 순서).
     분류를 지워도 이미 적은 spend:* 항목의 cat 값은 바꾸지 않는다(그대로 목록·합계에 보인다).
   · cat 은 주유·식대·교통비·마트·술값·약국·병원·주차·기타,
     pay 는 카드 이름 또는 현금. memo 는 빈 문자열이면 목록에 분류만 보인다.
@@ -240,7 +241,15 @@
   .cathead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 2px 0}
   .cathead + .chips{margin-top:4px}
   .catpanel .cpname{font-size:16px}
-  .catpanel .cprow{gap:5px}
+  .catpanel .cprow{gap:4px}
+  .catpanel .cpmove{
+    flex:0 0 auto;width:30px;height:34px;padding:0;border:1.5px solid var(--line);
+    border-radius:8px;background:var(--paper);color:var(--accent);
+    font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+    touch-action:manipulation;
+  }
+  .catpanel .cpmove:active:not(:disabled){background:var(--accent-soft);transform:scale(.96)}
+  .catpanel .cpmove:disabled{opacity:.3;color:var(--ink-soft);cursor:default}
   .catpanel .cpsave{
     flex:0 0 auto;height:34px;border:1.5px solid var(--accent);border-radius:9px;background:var(--paper-2);
     color:var(--accent);font-size:11.5px;font-weight:700;padding:0 8px;
@@ -1083,8 +1092,12 @@
 
   function renderCatPanel(){
     const cats = getCats();
-    catPanelList.innerHTML = cats.map(c =>
+    catPanelList.innerHTML = cats.map((c, i) =>
       '<div class="cprow catrow">' +
+        '<button type="button" class="cpmove" data-move="up" data-name="' + esc(c) +
+          '" aria-label="' + esc(c) + ' 위로 옮기기"' + (i === 0 ? " disabled" : "") + '>▲</button>' +
+        '<button type="button" class="cpmove" data-move="down" data-name="' + esc(c) +
+          '" aria-label="' + esc(c) + ' 아래로 옮기기"' + (i === cats.length - 1 ? " disabled" : "") + '>▼</button>' +
         '<input class="cpname catname" type="text" maxlength="' + CAT_MAX + '" value="' + esc(c) +
           '" data-old="' + esc(c) + '" aria-label="' + esc(c) + ' 이름 고치기">' +
         '<button type="button" class="cpsave" data-save="' + esc(c) + '">저장</button>' +
@@ -1102,6 +1115,26 @@
   }
 
   catPanelList.addEventListener("click", e => {
+    const moveBtn = e.target.closest(".cpmove");
+    if (moveBtn){
+      if (moveBtn.disabled) return;
+      const name = moveBtn.dataset.name;
+      const dir = moveBtn.dataset.move;
+      const cats = getCats();
+      const i = cats.indexOf(name);
+      const j = dir === "up" ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= cats.length) return;
+      const tmp = cats[i]; cats[i] = cats[j]; cats[j] = tmp;
+      saveCats(cats);
+      // 고른 분류(selCat)·고치기 창의 분류(mCat)는 이름으로 기억하므로 순서가 바뀌어도 그대로 따라간다
+      catsChanged();
+      catMsg("‘" + name + "’ 분류를 " + (dir === "up" ? "위" : "아래") + "로 옮겼어요");
+      const again = Array.prototype.find.call(
+        catPanelList.querySelectorAll(".cpmove"),
+        b => b.dataset.name === name && b.dataset.move === dir);
+      if (again && !again.disabled) again.focus();
+      return;
+    }
     const saveBtn = e.target.closest(".cpsave");
     if (saveBtn){
       const oldName = saveBtn.dataset.save;
