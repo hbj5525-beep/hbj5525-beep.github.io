@@ -2809,8 +2809,7 @@ function openMePicker(){
 }
 function closeMePicker(){ meBackdrop.classList.remove("show"); }
 meBackdrop.addEventListener("click", e => { if (e.target === meBackdrop) closeMePicker(); });
-/* 처음 연 사람은 자기 이름을 한 번 고르게 한다 */
-window.addEventListener("load", () => { if (!meName){ setTimeout(() => { try { openMePicker(); } catch(e){} }, 500); } });
+/* 이름 고르기 시트는 사용자가 '내 이름 바꾸기'를 눌렀을 때만 연다. 첫 화면에서 자동으로 띄우지 않는다. */
 
 /* ══════════════════════════════════════════════════════════════
    5. 차량 점검 탭
