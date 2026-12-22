@@ -88,9 +88,18 @@
     border-radius:0 0 22px 22px;
     background-image:repeating-linear-gradient(180deg, rgba(255,255,255,.035) 0 1px, transparent 1px 23px);
   }
-  .brand{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  .brandname{font-family:"Do Hyeon", Pretendard, sans-serif;font-weight:400;font-size:15px;letter-spacing:.03em;opacity:.9}
-  .branddate{font-size:11.5px;color:var(--head-soft);white-space:nowrap}
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+  .brandname{font-family:"Do Hyeon", Pretendard, sans-serif;font-weight:400;font-size:15px;letter-spacing:.03em;opacity:.9;white-space:nowrap;flex:0 0 auto}
+  .brandright{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto;justify-content:flex-end}
+  .branddate{font-size:11.5px;color:var(--head-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .pwheadbtn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+    height:26px;padding:0 9px;border-radius:99px;border:1px solid rgba(255,255,255,.3);
+    background:transparent;color:var(--head-ink);font-size:11.5px;font-weight:600;
+    white-space:nowrap;letter-spacing:-.01em;line-height:1;
+  }
+  .pwheadbtn svg{flex:0 0 auto;display:block}
+  .pwheadbtn:active{background:rgba(255,255,255,.16)}
   .monthrow{display:flex;align-items:center;gap:6px;margin-top:7px}
   .navbtn{
     width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(255,255,255,.22);
@@ -192,6 +201,16 @@
 
   .payhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:9px 2px 4px}
   .paylabel{font-size:11.5px;color:var(--ink-soft);letter-spacing:.06em}
+  /* 고른 분류·결제수단의 이 달 총금액 — 라벨 옆 한 줄, 오른쪽 버튼과 겹치지 않게 줄여 표시 */
+  .headleft{display:flex;align-items:baseline;min-width:0;flex:1 1 auto;overflow:hidden}
+  .headleft .paylabel{flex:0 0 auto;white-space:nowrap}
+  .seltotal{
+    display:block;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--accent);
+    letter-spacing:-.02em;line-height:1.35;
+  }
+  .seltotal::before{content:"·";margin:0 5px;color:var(--ink-soft);font-weight:600}
+  .payhead .addcardlink,.cathead .addcardlink{flex:0 0 auto}
   .addcardlink{
     border:0;background:transparent;color:var(--accent);font-size:11.5px;font-weight:700;
     padding:2px 4px;border-radius:6px;white-space:nowrap;
@@ -496,7 +515,10 @@
 <header class="top">
   <div class="brand">
     <span class="brandname">일일 지출 장부</span>
-    <span class="branddate" id="todayLabel"></span>
+    <span class="brandright">
+      <span class="branddate" id="todayLabel"></span>
+      <button type="button" class="pwheadbtn" id="pwChangeBtn" aria-label="비밀번호 바꾸기"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>비밀번호</button>
+    </span>
   </div>
 
   <div class="monthrow">
@@ -538,7 +560,10 @@
   </div>
 
   <div class="cathead" id="cathead">
-    <span class="paylabel">분류</span>
+    <div class="headleft">
+      <span class="paylabel">분류</span>
+      <span class="seltotal amt" id="catSelTotal" aria-live="polite"></span>
+    </div>
     <button type="button" class="addcardlink" id="catPanelToggle" aria-expanded="false" aria-controls="catPanel">＋ 분류 추가</button>
   </div>
   <div class="chips" id="chips" role="group" aria-label="분류"></div>
@@ -556,8 +581,11 @@
     <div class="cphint" id="catHint" role="status"></div>
   </div>
 
-  <div class="payhead">
-    <span class="paylabel">결제수단</span>
+  <div class="payhead" id="payhead">
+    <div class="headleft">
+      <span class="paylabel">결제수단</span>
+      <span class="seltotal amt" id="paySelTotal" aria-live="polite"></span>
+    </div>
     <button type="button" class="addcardlink" id="cardPanelToggle" aria-expanded="false" aria-controls="cardPanel">＋ 카드 추가</button>
   </div>
   <div class="paychips" id="payChips" role="group" aria-label="결제수단"></div>
@@ -599,7 +627,7 @@
   <div id="catrows"></div>
 </section>
 
-<footer>위에 금액·분류·결제수단·메모 넣고 <b>적기</b> 한 번이면 끝.<br>날짜 버튼을 누르면 어제 것도 적을 수 있어요.<br>적은 항목을 누르면 고치거나 지울 수 있어요.<br><button type="button" class="pwlink" id="pwChangeBtn">비밀번호 바꾸기</button></footer>
+<footer>위에 금액·분류·결제수단·메모 넣고 <b>적기</b> 한 번이면 끝.<br>날짜 버튼을 누르면 어제 것도 적을 수 있어요.<br>적은 항목을 누르면 고치거나 지울 수 있어요.</footer>
 
 <!-- 고치기 창 -->
 <div class="backdrop" id="backdrop">
@@ -821,6 +849,7 @@
     if (!b) return;
     selCat = b.dataset.cat;
     paintChips(chipsBox, selCat, catList());
+    updateSelTotals();
   });
 
   /* ── 결제수단 칩 (등록 카드 + 현금) ── */
@@ -838,7 +867,25 @@
     if (!b) return;
     selPay = b.dataset.pay;
     paintPayChips();
+    updateSelTotals();
   });
+
+  /* ── 고른 분류·결제수단의 이 달 총금액 (분류·결제수단 머리 옆에) ── */
+  function selTotalLabel(sum, cnt){
+    return view.m + "월 " + won(sum) + "원" + (cnt ? " (" + cnt + "건)" : "");
+  }
+  function updateSelTotals(){
+    const ym = ymOf(view.y, view.m);
+    let cs = 0, cc = 0, ps = 0, pc = 0;
+    loadAll().forEach(e => {
+      if (e.date.slice(0,7) !== ym) return;
+      if (e.cat === selCat){ cs += e.amount; cc++; }
+      if (e.pay === selPay){ ps += e.amount; pc++; }
+    });
+    const ce = $("catSelTotal"), pe = $("paySelTotal");
+    if (ce) ce.textContent = selTotalLabel(cs, cc);
+    if (pe) pe.textContent = selTotalLabel(ps, pc);
+  }
 
   /* ── 힌트(작은 안내 줄) ── */
   function hint(msg, isWarn){
@@ -1362,6 +1409,8 @@
       $("catcard").hidden = true;
       $("catrows").innerHTML = "";
     }
+
+    updateSelTotals();
   }
 
   /* ── 카드별 요약: 누르면 그 카드만 목록에 ── */
