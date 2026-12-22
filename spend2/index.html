@@ -233,6 +233,15 @@
   .cphint:empty{display:none}
   .cphint.warn{color:var(--warn)}
 
+  .memorow{margin-top:8px}
+  #memo{
+    width:100%;height:40px;border:1.5px solid var(--line);border-radius:11px;
+    background:var(--paper);color:var(--ink);font-family:inherit;
+    font-size:16px;padding:0 11px;outline:none;
+  }
+  #memo::placeholder{color:var(--ink-soft);opacity:.75}
+  #memo:focus{border-color:var(--accent)}
+
   .addrow{margin-top:8px}
   #addBtn{
     width:100%;height:46px;border:0;border-radius:13px;background:var(--accent);color:var(--on-accent);
@@ -492,7 +501,7 @@
   </div>
 
   <div class="amountrow">
-    <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="금액">
+    <input id="amount" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="0" aria-label="금액">
     <span class="cur">원</span>
   </div>
 
@@ -517,6 +526,10 @@
     <div class="cphint" id="cardHint" role="status"></div>
   </div>
 
+  <div class="memorow">
+    <input id="memo" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="메모 (선택, 예: 점심·주유소)" aria-label="메모">
+  </div>
+
   <div class="addrow">
     <button type="button" id="addBtn">적기</button>
   </div>
@@ -537,7 +550,7 @@
   <div id="catrows"></div>
 </section>
 
-<footer>위에 금액·분류·결제수단 고르고 <b>적기</b> 한 번이면 끝.<br>날짜 버튼을 누르면 어제 것도 적을 수 있어요.<br>적은 항목을 누르면 고치거나 지울 수 있어요.<br><button type="button" class="pwlink" id="pwChangeBtn">비밀번호 바꾸기</button></footer>
+<footer>위에 금액·분류·결제수단·메모 넣고 <b>적기</b> 한 번이면 끝.<br>날짜 버튼을 누르면 어제 것도 적을 수 있어요.<br>적은 항목을 누르면 고치거나 지울 수 있어요.<br><button type="button" class="pwlink" id="pwChangeBtn">비밀번호 바꾸기</button></footer>
 
 <!-- 고치기 창 -->
 <div class="backdrop" id="backdrop">
@@ -836,10 +849,12 @@
     const d = new Date();
     const t = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
     const pay = payList().indexOf(selPay) >= 0 ? selPay : defaultPay();
-    const rec = { amount: amount, cat: selCat, pay: pay, memo: "", t: t };
+    const memo = ($("memo").value || "").trim();
+    const rec = { amount: amount, cat: selCat, pay: pay, memo: memo, t: t };
     localStorage.setItem(keyOf(date, newId()), JSON.stringify(rec));
 
     el.value = "";
+    $("memo").value = "";
     selCat = DEFAULT_CAT;
     selPay = defaultPay();
     paintChips(chipsBox, selCat);
@@ -855,11 +870,16 @@
 
     const dd = parseDate(date);
     const when = (date === today) ? "" : (dd.getMonth()+1) + "월 " + dd.getDate() + "일(" + DOW[dd.getDay()] + ")에 ";
-    hint(when + won(amount) + "원 · " + payLabel(pay) + " 적었어요");
+    hint(when + won(amount) + "원 · " + payLabel(pay) + (memo ? " · " + memo : "") + " 적었어요");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   $("addBtn").addEventListener("click", addEntry);
+  // 금액칸에서 엔터를 눌러도 바로 저장하지 않는다 — 숫자 키패드만 내려서 분류·결제수단·메모를 고르게 한다
   $("amount").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); $("amount").blur(); }
+  });
+  // 메모칸에서는 엔터로 바로 저장
+  $("memo").addEventListener("keydown", e => {
     if (e.key === "Enter"){ e.preventDefault(); addEntry(); }
   });
 
