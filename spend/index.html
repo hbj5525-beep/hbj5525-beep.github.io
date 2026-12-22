@@ -993,9 +993,7 @@
 
   function refreshEntryDate(){
     const today = todayStr();
-    entryDateEl.max = today;
     let v = entryDateEl.value || today;
-    if (v > today) v = today;
     if (entryDateEl.value !== v) entryDateEl.value = v;
     const isToday = (v === today);
     const d = parseDate(v);
@@ -1013,9 +1011,6 @@
     const today = todayStr();
     if (!entryDateEl.value){
       entryDateEl.value = today;
-    } else if (entryDateEl.value > today){
-      entryDateEl.value = today;
-      hint("오늘 이후 날짜는 적을 수 없어요", true);
     }
     refreshEntryDate();
   });
@@ -1042,7 +1037,6 @@
     }
     const today = todayStr();
     let date = entryDateEl.value || today;
-    if (date > today){ date = today; entryDateEl.value = today; refreshEntryDate(); }
     const d = new Date();
     const t = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
     const pay = payList().indexOf(selPay) >= 0 ? selPay : defaultPay();
@@ -1377,9 +1371,8 @@
     $("entryLabel").textContent = "얼마 썼어요?";
 
     $("backToday").hidden = isCur;
-    const nextYM = ymOf(CUR.y, CUR.m);
-    const hasLater = all.some(e => e.date.slice(0,7) > ym);
-    $("nextM").disabled = !(ym < nextYM || hasLater);
+    // 다음 달(▶)은 언제든 자유롭게 넘겨 볼 수 있게 열어 둔다 (◀ 와 같음)
+    $("nextM").disabled = false;
     $("prevM").disabled = false;
 
     // 카드별 요약: 등록 카드 + 현금 + 이 달에 쓰인 그 밖의 pay(예전 "카드")
@@ -1609,8 +1602,6 @@
 
   function mDateValue(){
     let v = mDateInput.value || editDate || todayStr();
-    const today = todayStr();
-    if (v > today) v = today;
     return v;
   }
   function updateMHead(){
@@ -1624,9 +1615,6 @@
     const today = todayStr();
     if (!mDateInput.value){
       mDateInput.value = editDate || today;
-    } else if (mDateInput.value > today){
-      mDateInput.value = today;
-      mHintMsg("오늘 이후 날짜로는 옮길 수 없어요");
     }
     updateMHead();
   });
@@ -1655,7 +1643,6 @@
     paintChips(mChips, mCat, mCatOptions());
     paintMPayChips();
 
-    mDateInput.max = todayStr();
     mDateInput.value = editDate;
     updateMHead();
 
@@ -1686,9 +1673,7 @@
       mAmount.focus();
       return;
     }
-    const today = todayStr();
     let newDate = mDateInput.value || editDate;
-    if (newDate > today){ newDate = today; }
     const rec = {
       amount: amount,
       cat: mCat,
