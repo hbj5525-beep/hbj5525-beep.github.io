@@ -1,6 +1,6 @@
 {
  "name": "전주영업소 근무표",
- "short_name": "근무표",
+ "short_name": "전주영업소",
  "description": "월별 근무 일정과 차량 배정",
  "lang": "ko",
  "start_url": "./",
