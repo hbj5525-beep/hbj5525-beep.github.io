@@ -1568,7 +1568,7 @@ function renderDetail(){
 
 function renderChips(){
   const people = cur.roster || ROSTER;   // 자료 없는 달에도 기사 이름 줄은 그대로 보이게
-  document.getElementById("dsLabel").innerHTML = `이름을 누르면 그 사람이 '나'가 됩니다` + ' <button type="button" class="dchip" id="meBtn" style="padding:4px 10px;font-size:12px">내 이름 바꾸기</button>';
+  document.getElementById("dsLabel").innerHTML = `이름을 누르면 그 사람이 '나'가 됩니다` + ' <button type="button" class="dchip" id="meBtn" style="padding:4px 10px;font-size:12px">내 이름을 클릭하면 그 사람 근무표가 나옵니다</button>';
   const meB = document.getElementById("meBtn");
   if (meB) meB.addEventListener("click", openMePicker);
   document.getElementById("driverChips").innerHTML = people.map((p, idx) =>
