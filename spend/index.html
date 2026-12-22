@@ -490,7 +490,49 @@
   }
   .pwfield input:focus{border-color:var(--accent)}
   .pwhint{font-size:12.5px;color:var(--warn);margin:8px 2px 0;display:none}
-  .pwhint.show{display:block}
+
+  /* ───── 기록 옮기기 (내보내기·가져오기) ───── */
+  .transferwrap{margin:12px 14px 0}
+  .transferbtn{
+    width:100%;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;
+    border:1.5px solid var(--accent);border-radius:13px;background:var(--paper-2);
+    color:var(--accent);font-size:14.5px;font-weight:700;letter-spacing:-.01em;
+  }
+  .transferbtn:active{background:var(--accent-soft);transform:scale(.99)}
+  .transferbtn .trbsub{font-size:11px;font-weight:600;color:var(--ink-soft);letter-spacing:0}
+
+  #transferBackdrop{z-index:70}
+  .trstep{
+    border:1.5px solid var(--line);border-radius:14px;background:var(--paper);
+    padding:11px 11px 10px;margin-top:9px;
+  }
+  .trstephead{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);line-height:1.3;letter-spacing:-.02em}
+  .trnum{
+    flex:0 0 22px;width:22px;height:22px;border-radius:99px;background:var(--accent);color:var(--on-accent);
+    font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1;
+  }
+  .trdesc{font-size:12px;color:var(--ink-soft);line-height:1.5;margin:6px 2px 8px;word-break:keep-all}
+  .trdesc b{color:var(--ink);font-weight:700}
+  .trbig{
+    width:100%;height:48px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);
+    font-size:16px;font-weight:700;letter-spacing:.01em;box-shadow:0 5px 12px rgba(15,93,82,.2);
+  }
+  .trbig:active{transform:scale(.985)}
+  .trtext{
+    display:block;width:100%;margin-top:8px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--paper-2);color:var(--ink);font-family:inherit;line-height:1.45;
+    padding:8px 10px;outline:none;resize:none;
+  }
+  #trPaste{font-size:16px;height:76px}
+  #trPaste:focus{border-color:var(--accent)}
+  #trCopyText{font-family:"JetBrains Mono",Pretendard,monospace;font-size:11.5px;height:52px;color:var(--ink-soft);word-break:break-all}
+  .trtext::placeholder{color:var(--ink-soft);opacity:.7}
+  .trtext + .trbig{margin-top:8px}
+  .trcount{font-size:11px;color:var(--ink-soft);text-align:right;margin:3px 2px 0;line-height:1.3}
+  .trcount:empty{display:none}
+  .trmsg{font-size:13px;font-weight:700;color:var(--accent);line-height:1.45;margin:7px 2px 0;word-break:keep-all}
+  .trmsg:empty{display:none}
+  .trmsg.warn{color:var(--warn)}
 
 </style>
 <script>
@@ -614,6 +656,10 @@
   <div class="hint" id="hint" role="status" aria-live="polite"></div>
 </section>
 
+<div class="transferwrap">
+  <button type="button" class="transferbtn" id="transferBtn" aria-haspopup="dialog" aria-controls="transferBackdrop"><span aria-hidden="true">📦</span> 기록 옮기기 <span class="trbsub">내보내기 · 가져오기</span></button>
+</div>
+
 <div class="listwrap">
   <div class="filterbar" id="filterBar" hidden>
     <span class="fbtxt" id="filterText"></span>
@@ -695,6 +741,37 @@
     <div class="actions">
       <button type="button" class="btn-cancel" id="pwCancel">취소</button>
       <button type="button" class="btn-save" id="pwSave">바꾸기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 기록 옮기기 창 (내보내기·가져오기) -->
+<div class="backdrop" id="transferBackdrop">
+  <div class="modal transfermodal" role="dialog" aria-modal="true" aria-labelledby="transferTitle">
+    <div class="mtop">
+      <div class="mdate" id="transferTitle">기록 옮기기<small>예전 폰의 장부를 이 폰으로 그대로 옮겨요</small></div>
+      <button type="button" class="mclose" id="transferCloseX" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="trstep">
+      <div class="trstephead"><span class="trnum">1</span><b>예전 폰(삼성 브라우저)에서 복사</b></div>
+      <div class="trdesc">예전 폰의 <b>가계부</b>를 열고 <b>내 기록 복사하기</b>를 누르면 모든 기록이 복사돼요.</div>
+      <button type="button" class="trbig" id="trCopyBtn">내 기록 복사하기</button>
+      <textarea id="trCopyText" class="trtext" readonly rows="2" placeholder="복사하면 여기에 기록이 보여요" aria-label="복사된 기록 미리보기"></textarea>
+      <div class="trcount" id="trCopyCount"></div>
+      <div class="trmsg" id="trCopyMsg" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="trstep">
+      <div class="trstephead"><span class="trnum">2</span><b>새 폰(크롬)에 붙여넣기</b></div>
+      <div class="trdesc">복사한 기록을 아래 칸에 <b>길게 눌러 붙여넣고</b> <b>기록 가져오기</b>를 누르세요.</div>
+      <textarea id="trPaste" class="trtext" rows="2" placeholder="복사한 기록을 여기에 길게 눌러 붙여넣으세요" aria-label="복사한 기록 붙여넣기"></textarea>
+      <button type="button" class="trbig" id="trImportBtn">기록 가져오기</button>
+      <div class="trmsg" id="trImportMsg" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-cancel" id="transferClose">닫기</button>
     </div>
   </div>
 </div>
@@ -1906,6 +1983,214 @@
   pwNew.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); pwNew2.focus(); } });
   pwNew2.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); pwSave(); } });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && pwBackdrop.classList.contains("open")) pwClose(); });
+
+  /* ── 기록 옮기기 (내보내기·가져오기) ──────────────────────────
+     브라우저마다 저장칸(localStorage)이 따로라 예전 폰의 장부가 새 폰에서 안 보인다.
+     예전 폰에서 spend:* 기록 + cards + cats 를 JSON 한 덩어리로 복사해,
+     새 폰에서 붙여넣어 합친다(같은 날짜·같은 id 는 하나만).
+     비밀번호(spendLock:*)는 백업에 담지도 않고 가져올 때도 건드리지 않는다. */
+  const BACKUP_APP = "gakyebu";
+  const BACKUP_V = 1;
+  const transferBackdrop = $("transferBackdrop");
+  const trCopyText = $("trCopyText");
+  const trPaste = $("trPaste");
+  const trCopyMsg = $("trCopyMsg");
+  const trCopyCount = $("trCopyCount");
+  const trImportMsg = $("trImportMsg");
+
+  function trSetMsg(el, msg, isWarn){
+    el.textContent = msg || "";
+    el.classList.toggle("warn", !!isWarn);
+  }
+
+  function spendKeys(){
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && KEY_RE.test(k)) keys.push(k);
+    }
+    keys.sort();
+    return keys;
+  }
+
+  function buildBackup(){
+    const spend = {};
+    let count = 0, total = 0;
+    spendKeys().forEach(k => {
+      let v = null;
+      try { v = JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ v = null; }
+      if (!v || typeof v !== "object" || Array.isArray(v)) return;
+      spend[k] = v;
+      count++;
+      const amount = Number(v.amount);
+      if (isFinite(amount) && amount > 0) total += Math.round(amount);
+    });
+    return {
+      data: { v: BACKUP_V, app: BACKUP_APP, cards: getCards(), cats: getCats(), spend: spend },
+      count: count,
+      total: total
+    };
+  }
+
+  async function copyBackup(){
+    const b = buildBackup();
+    const text = JSON.stringify(b.data);
+    trCopyText.value = text;
+    trCopyCount.textContent = text ? ("복사한 글자 " + text.length.toLocaleString("ko-KR") + "자") : "";
+    if (!b.count){
+      trSetMsg(trCopyMsg, "이 폰에는 복사할 기록이 없어요", true);
+      return;
+    }
+    let ok = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch(e){ ok = false; }
+    if (!ok){
+      // 클립보드 API 가 막힌 브라우저: 미리보기 칸을 골라 copy 명령으로 복사한다
+      try {
+        const wasRO = trCopyText.readOnly;
+        trCopyText.readOnly = false;
+        trCopyText.focus();
+        trCopyText.select();
+        try { trCopyText.setSelectionRange(0, text.length); } catch(e){}
+        ok = document.execCommand("copy");
+        trCopyText.readOnly = wasRO;
+        trCopyText.blur();
+      } catch(e){ ok = false; }
+    }
+    if (ok){
+      trSetMsg(trCopyMsg, "복사했어요! 총 " + b.count + "건 · 합계 " + won(b.total) + "원", false);
+    } else {
+      trSetMsg(trCopyMsg, "자동 복사가 안 됐어요. 위 칸을 길게 눌러 전체를 복사해 주세요", true);
+      try { trCopyText.focus(); trCopyText.select(); } catch(e){}
+    }
+  }
+
+  function parseBackupText(text){
+    const raw = String(text == null ? "" : text).trim();
+    if (!raw) return { err: "복사한 기록을 먼저 붙여넣어 주세요" };
+    let o = null;
+    try { o = JSON.parse(raw); } catch(e){ return { err: "복사한 기록이 맞는지 다시 확인해 주세요" }; }
+    if (!o || typeof o !== "object" || Array.isArray(o)) return { err: "복사한 기록이 맞는지 다시 확인해 주세요" };
+    if (o.v != null && o.v !== BACKUP_V) return { err: "복사한 기록이 맞는지 다시 확인해 주세요" };
+    if (o.app !== BACKUP_APP || !o.spend || typeof o.spend !== "object" || Array.isArray(o.spend))
+      return { err: "복사한 기록이 맞는지 다시 확인해 주세요" };
+
+    const spend = {};
+    let count = 0, total = 0;
+    Object.keys(o.spend).forEach(k => {
+      if (!KEY_RE.test(k)) return;            // spendLock:* 등 다른 키는 절대 옮기지 않는다
+      let v = o.spend[k];
+      if (typeof v === "string"){ try { v = JSON.parse(v); } catch(e){ return; } }
+      if (!v || typeof v !== "object" || Array.isArray(v)) return;
+      const amount = Number(v.amount);
+      if (!isFinite(amount) || amount <= 0) return;
+      spend[k] = {
+        amount: Math.round(amount),
+        cat: (typeof v.cat === "string" && v.cat.trim()) ? v.cat : DEFAULT_CAT,
+        pay: (typeof v.pay === "string" && v.pay.trim()) ? v.pay.trim() : LEGACY_CARD,
+        memo: (typeof v.memo === "string") ? v.memo : "",
+        t: (typeof v.t === "string") ? v.t : ""
+      };
+      count++;
+      total += Math.round(amount);
+    });
+
+    let cards = null;
+    if (Array.isArray(o.cards)){
+      const out = [];
+      o.cards.forEach(x => {
+        if (typeof x !== "string") return;
+        const n = cleanCardName(x);
+        if (!n || n === CASH || n === LEGACY_CARD || n === LEGACY_LABEL || out.indexOf(n) >= 0) return;
+        out.push(n);
+      });
+      cards = out;
+    }
+    let cats = null;
+    if (Array.isArray(o.cats)){
+      const out = [];
+      o.cats.forEach(x => {
+        if (typeof x !== "string") return;
+        const n = cleanCatName(x);
+        if (!n || out.indexOf(n) >= 0) return;
+        out.push(n);
+      });
+      if (out.length) cats = out;
+    }
+    if (!count) return { err: "옮길 지출 기록이 없어요. 복사한 기록이 맞는지 다시 확인해 주세요" };
+    return { spend: spend, cards: cards, cats: cats, count: count, total: total };
+  }
+
+  function importBackup(){
+    const p = parseBackupText(trPaste.value);
+    if (p.err){ trSetMsg(trImportMsg, p.err, true); return; }
+    try {
+      if (p.cards) saveCards(p.cards);
+      if (p.cats) saveCats(p.cats);
+    } catch(e){
+      trSetMsg(trImportMsg, "저장하지 못했어요. 저장 공간을 확인한 뒤 다시 해 주세요", true);
+      return;
+    }
+
+    let added = 0, latest = "";
+    try {
+      Object.keys(p.spend).forEach(k => {
+        if (localStorage.getItem(k) == null){
+          localStorage.setItem(k, JSON.stringify(p.spend[k]));
+          added++;
+        }
+        const d = k.slice(6, 16);
+        if (d > latest) latest = d;
+      });
+    } catch(e){
+      trSetMsg(trImportMsg, "저장하지 못했어요. 저장 공간을 확인한 뒤 다시 해 주세요", true);
+      return;
+    }
+
+    if (catList().indexOf(selCat) === -1) selCat = defaultCat();
+    if (payList().indexOf(selPay) === -1) selPay = defaultPay();
+    if (filterPay && payList().indexOf(filterPay) === -1) filterPay = null;
+    if (latest){
+      view.y = Number(latest.slice(0,4));
+      view.m = Number(latest.slice(5,7));
+    }
+    // 분류 칩·결제수단 칩·카드별 합계·목록을 바로 다시 그린다
+    paintChips(chipsBox, selCat, catList());
+    paintPayChips();
+    render();
+    if (catPanel && !catPanel.hidden) renderCatPanel();
+    if (cardPanel && !cardPanel.hidden) renderCardPanel();
+
+    let msg = p.count + "건을 옮겼어요! (총 합계 " + won(p.total) + "원)";
+    if (added < p.count) msg += added ? " · 새로 " + added + "건" : " · 이미 있던 기록은 그대로";
+    trSetMsg(trImportMsg, msg, false);
+  }
+
+  function openTransfer(){
+    if (document.documentElement.classList.contains("spend-locked")) return;
+    trPaste.value = "";
+    trCopyText.value = "";
+    trCopyCount.textContent = "";
+    trSetMsg(trCopyMsg, "");
+    trSetMsg(trImportMsg, "");
+    transferBackdrop.classList.add("open");
+    const box = transferBackdrop.querySelector(".modal");
+    if (box) box.scrollTop = 0;
+  }
+  function closeTransfer(){
+    transferBackdrop.classList.remove("open");
+  }
+  $("transferBtn").addEventListener("click", openTransfer);
+  $("transferClose").addEventListener("click", closeTransfer);
+  $("transferCloseX").addEventListener("click", closeTransfer);
+  transferBackdrop.addEventListener("click", e => { if (e.target === transferBackdrop) closeTransfer(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && transferBackdrop.classList.contains("open")) closeTransfer(); });
+  $("trCopyBtn").addEventListener("click", () => { copyBackup(); });
+  $("trImportBtn").addEventListener("click", importBackup);
 
   /* ── 시작 ── */
   function startApp(){
