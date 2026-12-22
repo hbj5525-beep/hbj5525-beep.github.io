@@ -18,11 +18,14 @@
   키   : spend:<YYYY-MM-DD>:<id>      예) spend:2026-12-17:lq8f3ab1
   값   : {"amount":32000,"cat":"주유","pay":"KB쿠팡카드","memo":"","t":"18:20"}
   키   : cards                         예) ["KB쿠팡카드","카카오뱅크","롯데카드"]
+  키   : cats                          예) ["주유","식대","교통비","마트","술값","약국·병원","주차","기타"]
   ─────────────────────────────────────────────────────────
   · 지출 한 건당 키 하나. 목록 전체를 한 키에 담지 않는다.
     (한 건을 넣거나 지울 때 다른 건을 덮어쓰지 않게 하려는 것)
   · 페이지는 읽을 때 localStorage 의 spend:* 키를 모두 훑어 그린다.
   · 처음 열 때 아무 값도 쓰지 않는다(시작값 덮어쓰기 없음).
+  · cats 는 분류 목록(＋ 분류 추가로 넣고 고치고 지운다). 없으면 아래 기본 8개를 쓴다.
+    분류를 지워도 이미 적은 spend:* 항목의 cat 값은 바꾸지 않는다(그대로 목록·합계에 보인다).
   · cat 은 주유·식대·교통비·마트·술값·약국·병원·주차·기타,
     pay 는 카드 이름 또는 현금. memo 는 빈 문자열이면 목록에 분류만 보인다.
   · 예전 값 pay:"카드" 는 그대로 두고 "카드(이름 없음)" 로 보여 준다.
@@ -232,6 +235,26 @@
   .cphint{font-size:11.5px;color:var(--accent);margin-top:5px;line-height:1.35}
   .cphint:empty{display:none}
   .cphint.warn{color:var(--warn)}
+
+  /* ───── 분류 추가 패널 (＋ 분류 추가) ───── */
+  .cathead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 2px 0}
+  .cathead + .chips{margin-top:4px}
+  .catpanel .cpname{font-size:16px}
+  .catpanel .cprow{gap:5px}
+  .catpanel .cpsave{
+    flex:0 0 auto;height:34px;border:1.5px solid var(--accent);border-radius:9px;background:var(--paper-2);
+    color:var(--accent);font-size:11.5px;font-weight:700;padding:0 8px;
+  }
+  .catpanel .cprow .cpdel{padding:0 7px}
+  #catNewInput{
+    flex:1;min-width:0;height:36px;border:1.5px solid var(--line);border-radius:9px;
+    background:var(--paper-2);color:var(--ink);font-size:16px;padding:0 9px;font-family:inherit;outline:none;
+  }
+  #catNewInput:focus{border-color:var(--accent)}
+  #catAddBtn{
+    flex:0 0 auto;height:36px;border:0;border-radius:9px;background:var(--accent);color:var(--on-accent);
+    font-size:13px;font-weight:700;padding:0 12px;
+  }
 
   .memorow{margin-top:8px}
   #memo{
@@ -505,7 +528,24 @@
     <span class="cur">원</span>
   </div>
 
+  <div class="cathead" id="cathead">
+    <span class="paylabel">분류</span>
+    <button type="button" class="addcardlink" id="catPanelToggle" aria-expanded="false" aria-controls="catPanel">＋ 분류 추가</button>
+  </div>
   <div class="chips" id="chips" role="group" aria-label="분류"></div>
+
+  <div class="cardpanel catpanel" id="catPanel" hidden>
+    <div class="cptop">
+      <span class="cptitle">분류 목록 — 이름을 고치거나 지울 수 있어요</span>
+      <button type="button" class="cpclose" id="catPanelClose">닫기</button>
+    </div>
+    <div class="cplist" id="catPanelList"></div>
+    <div class="cpaddrow">
+      <input id="catNewInput" type="text" maxlength="12" placeholder="새 분류 이름" autocomplete="off" aria-label="새 분류 이름">
+      <button type="button" class="cpaddbtn" id="catAddBtn">추가</button>
+    </div>
+    <div class="cphint" id="catHint" role="status"></div>
+  </div>
 
   <div class="payhead">
     <span class="paylabel">결제수단</span>
@@ -627,8 +667,10 @@
   "use strict";
 
   /* ── 기본값 ── */
-  const CATS = ["주유","식대","교통비","마트","술값","약국·병원","주차","기타"];
-  const DEFAULT_CAT = "기타";
+  const DEFAULT_CATS = ["주유","식대","교통비","마트","술값","약국·병원","주차","기타"];
+  const CATS_KEY = "cats";
+  const CAT_MAX = 12;
+  const DEFAULT_CAT = "기타";   // cat 값이 비어 있는 예전 기록에만 쓰는 이름 (고를 때 기본값은 defaultCat())
   const DEFAULT_CARDS = ["KB쿠팡카드","카카오뱅크","롯데카드"];
   const CASH = "현금";
   const LEGACY_CARD = "카드";
@@ -682,6 +724,34 @@
   function payList(){ return getCards().concat([CASH]); }
   function defaultPay(){ const l = payList(); return l[0] || CASH; }
 
+  /* ── 분류 목록 (localStorage cats 키에 JSON 배열) ── */
+  function cleanCatName(s){
+    return String(s||"").trim().replace(/\s+/g," ").slice(0,CAT_MAX);
+  }
+  function getCats(){
+    const raw = localStorage.getItem(CATS_KEY);
+    if (raw == null) return DEFAULT_CATS.slice();
+    try {
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return DEFAULT_CATS.slice();
+      const out = [];
+      arr.forEach(x => {
+        if (typeof x !== "string") return;
+        const n = cleanCatName(x);
+        if (!n || out.indexOf(n) >= 0) return;
+        out.push(n);
+      });
+      return out.length ? out : DEFAULT_CATS.slice();
+    } catch(e){ return DEFAULT_CATS.slice(); }
+  }
+  function saveCats(list){ localStorage.setItem(CATS_KEY, JSON.stringify(list)); }
+  function catList(){ return getCats(); }
+  // 기본 선택값: "기타"가 목록에 있으면 "기타", 지워졌으면 목록의 첫 분류
+  function defaultCat(){
+    const l = catList();
+    return l.indexOf(DEFAULT_CAT) >= 0 ? DEFAULT_CAT : (l[0] || DEFAULT_CAT);
+  }
+
   /* ── 읽기: spend:* 키를 모두 훑는다 ── */
   function loadAll(){
     const out = [];
@@ -715,31 +785,25 @@
   /* ── 화면 상태 ── */
   let view = { y: now0.getFullYear(), m: now0.getMonth()+1 };
   const CUR = { y: now0.getFullYear(), m: now0.getMonth()+1 };
-  let selCat = DEFAULT_CAT;
+  let selCat = defaultCat();
   let selPay = defaultPay();
   let filterPay = null;
   let hintTimer = null;
 
-  /* ── 분류 칩 ── */
-  function chipHTML(sel){
-    return CATS.map(c =>
+  /* ── 분류 칩 (cats 목록을 그대로 그린다) ── */
+  function chipHTML(list, sel){
+    return list.map(c =>
       '<button type="button" class="chip' + (c===sel ? " on" : "") + '" data-cat="' + esc(c) +
       '" aria-pressed="' + (c===sel) + '">' + esc(c) + "</button>"
     ).join("");
   }
 
-  function paintChips(box, sel){
-    if (box.__sel === sel && box.dataset.painted === "1") {
-      [].forEach.call(box.children, b => {
-        const on = b.dataset.cat === sel;
-        b.classList.toggle("on", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      return;
-    }
-    box.innerHTML = chipHTML(sel);
-    box.__sel = sel;
-    box.dataset.painted = "1";
+  function paintChips(box, sel, list){
+    if (!list) list = catList();
+    const sig = list.join("\u0001") + "\u0002" + sel;
+    if (box.__sig === sig) return;
+    box.innerHTML = chipHTML(list, sel);
+    box.__sig = sig;
   }
 
   const chipsBox = $("chips");
@@ -747,7 +811,7 @@
     const b = e.target.closest(".chip");
     if (!b) return;
     selCat = b.dataset.cat;
-    paintChips(chipsBox, selCat);
+    paintChips(chipsBox, selCat, catList());
   });
 
   /* ── 결제수단 칩 (등록 카드 + 현금) ── */
@@ -849,15 +913,16 @@
     const d = new Date();
     const t = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
     const pay = payList().indexOf(selPay) >= 0 ? selPay : defaultPay();
+    const cat = catList().indexOf(selCat) >= 0 ? selCat : defaultCat();
     const memo = ($("memo").value || "").trim();
-    const rec = { amount: amount, cat: selCat, pay: pay, memo: memo, t: t };
+    const rec = { amount: amount, cat: cat, pay: pay, memo: memo, t: t };
     localStorage.setItem(keyOf(date, newId()), JSON.stringify(rec));
 
     el.value = "";
     $("memo").value = "";
-    selCat = DEFAULT_CAT;
+    selCat = defaultCat();
     selPay = defaultPay();
-    paintChips(chipsBox, selCat);
+    paintChips(chipsBox, selCat, catList());
     paintPayChips();
 
     // 고른 날짜가 보이도록 그 달로 이동. 날짜 선택은 그대로 둔다.
@@ -1003,6 +1068,115 @@
     paintPayChips();
     cpMsg("‘" + name + "’ 목록에서 뺐어요. 그 카드로 적은 기록은 그대로 남아요.");
     render();
+  });
+
+  /* ── 분류 추가·이름 고치기·지우기 ──
+     cats 목록만 바꾼다. 이미 적은 spend:* 항목의 cat 값은 절대 고치지 않는다. */
+  const catPanel = $("catPanel");
+  const catPanelList = $("catPanelList");
+  const catHintEl = $("catHint");
+
+  function catMsg(msg, isWarn){
+    catHintEl.textContent = msg || "";
+    catHintEl.classList.toggle("warn", !!isWarn);
+  }
+
+  function renderCatPanel(){
+    const cats = getCats();
+    catPanelList.innerHTML = cats.map(c =>
+      '<div class="cprow catrow">' +
+        '<input class="cpname catname" type="text" maxlength="' + CAT_MAX + '" value="' + esc(c) +
+          '" data-old="' + esc(c) + '" aria-label="' + esc(c) + ' 이름 고치기">' +
+        '<button type="button" class="cpsave" data-save="' + esc(c) + '">저장</button>' +
+        '<button type="button" class="cpdel" data-del="' + esc(c) + '">삭제</button>' +
+      "</div>"
+    ).join("");
+  }
+
+  function catsChanged(){
+    if (catList().indexOf(selCat) === -1) selCat = defaultCat();
+    paintChips(chipsBox, selCat, catList());
+    paintChips(mChips, mCat, mCatOptions());
+    renderCatPanel();
+    render();
+  }
+
+  catPanelList.addEventListener("click", e => {
+    const saveBtn = e.target.closest(".cpsave");
+    if (saveBtn){
+      const oldName = saveBtn.dataset.save;
+      const row = saveBtn.closest(".cprow");
+      const inp = row ? row.querySelector(".catname") : null;
+      if (!inp) return;
+      const name = cleanCatName(inp.value);
+      if (!name){ catMsg("분류 이름을 넣어 주세요", true); inp.focus(); return; }
+      if (name === oldName){ inp.value = oldName; catMsg("이름이 그대로예요"); return; }
+      const cats = getCats();
+      if (cats.indexOf(name) >= 0){ catMsg("이미 있는 분류예요", true); inp.value = oldName; return; }
+      const i = cats.indexOf(oldName);
+      if (i < 0) return;
+      cats[i] = name;
+      saveCats(cats);
+      if (selCat === oldName) selCat = name;
+      if (mCat === oldName) mCat = name;
+      catsChanged();
+      catMsg("‘" + oldName + "’ → ‘" + name + "’ 이름을 바꿨어요. 새로 적는 것부터 ‘" + name + "’으로 골라져요.");
+      return;
+    }
+    const delBtn = e.target.closest(".cpdel");
+    if (delBtn){
+      const name = delBtn.dataset.del;
+      const cats = getCats();
+      if (cats.length <= 1){ catMsg("분류는 하나 이상 남겨야 해요", true); return; }
+      if (cats.indexOf(name) < 0) return;
+      saveCats(cats.filter(c => c !== name));
+      if (selCat === name) selCat = defaultCat();
+      catsChanged();
+      catMsg("‘" + name + "’ 분류를 지웠어요. 그 분류로 적은 기록은 그대로 남아요.");
+    }
+  });
+  catPanelList.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const inp = e.target.closest(".catname");
+    if (!inp) return;
+    e.preventDefault();
+    const row = inp.closest(".cprow");
+    const btn = row ? row.querySelector(".cpsave") : null;
+    if (btn) btn.click();
+  });
+
+  function addCatFromEntry(){
+    const input = $("catNewInput");
+    const name = cleanCatName(input.value);
+    if (!name){ catMsg("분류 이름을 넣어 주세요", true); input.focus(); return; }
+    const cats = getCats();
+    if (cats.indexOf(name) >= 0){ catMsg("이미 있는 분류예요", true); input.value = ""; input.focus(); return; }
+    cats.push(name);
+    saveCats(cats);
+    input.value = "";
+    selCat = name;
+    catPanel.hidden = true;
+    $("catPanelToggle").setAttribute("aria-expanded", "false");
+    catsChanged();
+    hint("‘" + name + "’ 분류를 넣고 골랐어요");
+  }
+  $("catAddBtn").addEventListener("click", addCatFromEntry);
+  $("catNewInput").addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); addCatFromEntry(); }
+  });
+  $("catPanelToggle").addEventListener("click", () => {
+    const opening = catPanel.hidden;
+    catPanel.hidden = !opening;
+    $("catPanelToggle").setAttribute("aria-expanded", opening ? "true" : "false");
+    if (opening){
+      renderCatPanel();
+      catMsg("");
+      $("catNewInput").value = "";
+    }
+  });
+  $("catPanelClose").addEventListener("click", () => {
+    catPanel.hidden = true;
+    $("catPanelToggle").setAttribute("aria-expanded", "false");
   });
 
   /* ── 그리기 ── */
@@ -1203,7 +1377,7 @@
   let editKey = null;
   let editDate = null;
   let editTime = "";
-  let mCat = DEFAULT_CAT;
+  let mCat = defaultCat();
   let mPay = DEFAULT_CARDS[0];
   let delArmed = false;
   let delTimer = null;
@@ -1217,6 +1391,11 @@
   function mPayOptions(){
     const list = payList();
     if (mPay && list.indexOf(mPay) === -1) list.push(mPay);
+    return list;
+  }
+  function mCatOptions(){
+    const list = catList();
+    if (mCat && list.indexOf(mCat) === -1) list.push(mCat);
     return list;
   }
   function paintMPayChips(){
@@ -1237,7 +1416,7 @@
     const b = e.target.closest(".chip");
     if (!b) return;
     mCat = b.dataset.cat;
-    paintChips(mChips, mCat);
+    paintChips(mChips, mCat, mCatOptions());
   });
   $("mAddCardLink").addEventListener("click", () => {
     const row = $("mAddCardRow");
@@ -1311,9 +1490,10 @@
 
     mAmount.value = won(v.amount);
     mMemo.value = (typeof v.memo === "string") ? v.memo : "";
-    mCat = CATS.indexOf(v.cat) >= 0 ? v.cat : DEFAULT_CAT;
+    // 지금 목록에 없는(지워진) 분류로 적은 기록도 그 분류 그대로 연다 — 저장할 때 엉뚱한 분류로 바뀌지 않게
+    mCat = (typeof v.cat === "string" && v.cat.trim()) ? v.cat : DEFAULT_CAT;
     mPay = (typeof v.pay === "string" && v.pay.trim()) ? v.pay.trim() : LEGACY_CARD;
-    paintChips(mChips, mCat);
+    paintChips(mChips, mCat, mCatOptions());
     paintMPayChips();
 
     mDateInput.max = todayStr();
@@ -1649,8 +1829,9 @@
   function startApp(){
     if (appStarted) return;
     appStarted = true;
-    paintChips(chipsBox, selCat);
-    paintChips(mChips, DEFAULT_CAT);
+    if (catList().indexOf(selCat) === -1) selCat = defaultCat();
+    paintChips(chipsBox, selCat, catList());
+    paintChips(mChips, mCat, mCatOptions());
     paintPayChips();
     render();
     try { window.scrollTo(0, 0); } catch(e){}
