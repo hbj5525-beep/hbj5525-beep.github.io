@@ -626,6 +626,26 @@
   }
   .insp-save:active{filter:brightness(.94)}
   .insp-save:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  /* [검차완료 버튼] INSP_DONE_TOGGLE_20261225 */
+  .insp-done-row{margin:2px 2px 2px}
+  .insp-done{
+    width:100%;min-height:56px;border-radius:14px;border:1.5px solid var(--work);
+    background:var(--work-bg);color:var(--work);font-family:inherit;font-size:20px;font-weight:800;
+    letter-spacing:.02em;cursor:pointer;
+  }
+  .insp-done:active{filter:brightness(.94)}
+  .insp-done:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+  .insp-done.on{background:#15803d;border-color:#15803d;color:#fff}
+  .insp-done-hint{margin:6px 2px 0;font-size:12px;font-weight:600;color:var(--soft);
+                  line-height:1.45;word-break:keep-all}
+  .ic-mark.memo{color:var(--soft);font-weight:700}
+  .insp-rec-done{
+    display:inline-block;margin-left:5px;font-size:11.5px;font-weight:800;vertical-align:middle;
+    background:#dcfce7;color:#15803d;padding:1px 8px;border-radius:99px;white-space:nowrap;
+  }
+  @media (prefers-color-scheme: dark){
+    .insp-rec-done{background:#14361f;color:#86efac}
+  }
   .insp-del{
     width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;
     background:var(--off-bg);color:var(--off);font-family:inherit;font-size:15px;font-weight:700;
@@ -805,7 +825,12 @@
       <div class="insp-card-t"><span>검차완료 및 점검내용 적기</span></div>
       <div class="insp-edit-date" id="inspEditDate"></div>
 
-      <label class="insp-lbl" for="inspWho">점검자 <span class="h">(이름을 누르면 검차완료로 자동 저장됩니다)</span></label>
+      <div class="insp-done-row">
+        <button type="button" class="insp-done" id="inspDoneBtn" aria-pressed="false">검차완료</button>
+        <div class="insp-done-hint" id="inspDoneHint">검차완료 시 검차완료 버튼을 누르세요</div>
+      </div>
+
+      <label class="insp-lbl" for="inspWho">점검자 <span class="h">(이름을 누르면 점검자로 선택됩니다)</span></label>
       <div class="who-grid" id="inspWhoChips"></div>
       <input type="text" class="insp-who" id="inspWho" placeholder="점검자 이름" autocomplete="off" style="margin-top:8px">
 
@@ -2713,6 +2738,13 @@ const INSP_GROUPS = [
 const INSP_CAR_GROUP = {};
 INSP_GROUPS.forEach(g => g.cars.forEach(c => { INSP_CAR_GROUP[c] = g.title; }));
 const INSP_PREFIX = "insp:";
+/* [INSP_DONE_TOGGLE_20261225] 예전에는 이름 칩을 누르면 점검 내용에 자동으로 넣던 말. 예전 기록을 읽을 때만 쓴다. */
+const INSP_AUTO_TEXT = "검차완료";
+/* 예전 기록에는 검차완료 여부(done)가 따로 없다. 첫 줄이 '검차완료' 인 기록만 검차완료로 본다. */
+function inspDoneFromLegacy(text){
+  const first = String(text || "").trim().split(/\r?\n/)[0].trim();
+  return first === INSP_AUTO_TEXT;
+}
 const inspKeyOf = (car, date) => `${INSP_PREFIX}${car}:${date}`;
 
 /* ══════════════════════════════════════════════════════════════
@@ -2755,9 +2787,12 @@ function inspSharedClean(raw){
                m: (x.m === "image/png" || x.m === "image/jpeg") ? x.m : "image/webp",
                w: Number(x.w) || 0, h: Number(x.h) || 0, u: Number(x.u) || 0 });
     });
-    out[k] = { t: typeof e.t === "string" ? e.t.slice(0, 2000) : "",
+    const tt = typeof e.t === "string" ? e.t.slice(0, 2000) : "";
+    const gg = (e.g === true || e.g === 1 || e.g === "1") ? 1
+             : ((e.g === false || e.g === 0 || e.g === "0") ? 0 : (inspDoneFromLegacy(tt) ? 1 : 0));
+    out[k] = { t: tt,
                w: typeof e.w === "string" ? e.w.slice(0, 200) : "",
-               u: Number(e.u) || 0, p };
+               u: Number(e.u) || 0, p, g: gg };
   });
   return out;
 }
@@ -2825,20 +2860,21 @@ function inspSharedRec(car, date){
   const st = inspSharedState[car];
   return (st && st.dates) ? (st.dates[date] || null) : null;
 }
-function inspSharedPutRecord(car, date, text, who, ts){
+function inspSharedPutRecord(car, date, text, who, ts, done){
   return inspSharedUpdate(car, d => {
-    const e = d[date] || { t: "", w: "", u: 0, p: [] };
+    const e = d[date] || { t: "", w: "", u: 0, p: [], g: 0 };
     e.t = text || ""; e.w = who || ""; e.u = ts || Date.now();
-    if (!e.t && !e.w && !(e.p && e.p.length)) delete d[date];
+    e.g = done ? 1 : 0;
+    if (!e.t && !e.w && !e.g && !(e.p && e.p.length)) delete d[date];
     else d[date] = e;
   });
 }
-function inspShareRecord(car, date, text, who, ts){
+function inspShareRecord(car, date, text, who, ts, done){
   if (!inspSharedBin(car)) return Promise.resolve(false);
-  return inspSharedPutRecord(car, date, text, who, ts).then(() => true).catch(() => false);
+  return inspSharedPutRecord(car, date, text, who, ts, done).then(() => true).catch(() => false);
 }
-function inspShareAfterSave(car, date, text, who, ts, baseMsg){
-  inspShareRecord(car, date, text, who, ts).then(ok => {
+function inspShareAfterSave(car, date, text, who, ts, baseMsg, done){
+  inspShareRecord(car, date, text, who, ts, done).then(ok => {
     if (ok && inspCurCar === car && inspSel === date) setInspMsg(baseMsg + " · 다른 기사 폰에도 보임", "ok");
   });
 }
@@ -2848,7 +2884,7 @@ function inspShareRemovePhoto(car, date, binId, binKey){
     const e = d[date];
     if (!e) return;
     e.p = (e.p || []).filter(x => x.i !== binId);
-    if (!e.t && !e.w && !e.p.length) delete d[date];
+    if (!e.t && !e.w && !e.g && !e.p.length) delete d[date];
     else e.u = Date.now();
   }).then(() => {
     if (binId && binKey){
@@ -2937,7 +2973,7 @@ async function inspSharePhoto(car, date, localKey){
   const ts = Date.now();
   const meta = { i: made.id, k: made.key, m: small.mime, w: small.w, h: small.h, u: ts };
   await inspSharedUpdate(car, d => {
-    const e = d[date] || { t: "", w: "", u: 0, p: [] };
+    const e = d[date] || { t: "", w: "", u: 0, p: [], g: 0 };
     e.p = Array.isArray(e.p) ? e.p : [];
     e.p.push(meta);
     if (!e.u || ts > e.u) e.u = ts;
@@ -3030,21 +3066,25 @@ function inspLocalRead(car, date){
     try {
       const o = JSON.parse(raw);
       if (o && typeof o === "object"){
-        return { text: typeof o.text === "string" ? o.text : "",
+        const tx = typeof o.text === "string" ? o.text : "";
+        const dn = (typeof o.done === "boolean") ? o.done
+                 : ((o.done === 1 || o.done === 0) ? !!o.done : inspDoneFromLegacy(tx));
+        return { text: tx,
                  who: typeof o.who === "string" ? o.who : "",
-                 ts: Number(o.ts) || 0 };
+                 ts: Number(o.ts) || 0, done: dn };
       }
     } catch(e){}
-    return { text: String(raw), who: "", ts: 0 };   // 문자열만 저장된 경우도 읽어 준다
+    const rawText = String(raw);
+    return { text: rawText, who: "", ts: 0, done: inspDoneFromLegacy(rawText) };   // 문자열만 저장된 경우도 읽어 준다
   } catch(e){ return null; }
 }
 function inspRead(car, date){
   // 이 폰 저장이 우선. 없거나, 다른 기사가 올린 기록이 더 최근이면 그것을 보여 준다.
   const l = inspLocalRead(car, date);
   const r = (typeof inspSharedRec === "function") ? inspSharedRec(car, date) : null;
-  if (r && (r.t || r.w)){
-    if (!l) return { text: r.t || "", who: r.w || "", ts: r.u || 0, shared: true };
-    if ((r.u || 0) > (l.ts || 0)) return { text: r.t || "", who: r.w || "", ts: r.u || 0, shared: true };
+  if (r && (r.t || r.w || r.g)){
+    if (!l) return { text: r.t || "", who: r.w || "", ts: r.u || 0, done: !!r.g, shared: true };
+    if ((r.u || 0) > (l.ts || 0)) return { text: r.t || "", who: r.w || "", ts: r.u || 0, done: !!r.g, shared: true };
   }
   return l;
 }
@@ -3052,8 +3092,8 @@ function inspTextOf(car, date){
   const r = inspRead(car, date);
   return r ? (r.text || "").trim() : "";
 }
-function inspWrite(car, date, text, who, ts){
-  try { localStorage.setItem(inspKeyOf(car, date), JSON.stringify({ text, who, ts: ts || Date.now() })); return true; }
+function inspWrite(car, date, text, who, ts, done){
+  try { localStorage.setItem(inspKeyOf(car, date), JSON.stringify({ text, who, done: !!done, ts: ts || Date.now() })); return true; }
   catch(e){ return false; }
 }
 function inspRemove(car, date){
@@ -3071,7 +3111,7 @@ function inspRecordsOfMonth(car, mk){
       if (!/^\d{2}$/.test(dd)) continue;
       const full = `${mk}-${dd}`;
       const r = inspRead(car, full);
-      if (r && r.text.trim()){ out.push({ date: full, day: Number(dd), text: r.text, who: r.who || "" }); seen[dd] = true; }
+      if (r && (r.text.trim() || r.who.trim() || r.done)){ out.push({ date: full, day: Number(dd), text: r.text, who: r.who || "", done: !!r.done }); seen[dd] = true; }
     }
   } catch(e){}
   // 사진만 붙어 있는 날짜, 다른 기사가 올린 날짜도 점검 기록으로 보여 준다
@@ -3086,7 +3126,7 @@ function inspRecordsOfMonth(car, mk){
     if (seen[dd]) return;
     const full = `${mk}-${dd}`;
     const r = inspRead(car, full);
-    out.push({ date: full, day: Number(dd), text: r ? (r.text || "") : "", who: r ? (r.who || "") : "" });
+    out.push({ date: full, day: Number(dd), text: r ? (r.text || "") : "", who: r ? (r.who || "") : "", done: !!(r && r.done) });
   });
   out.sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
   return out;
@@ -3100,7 +3140,8 @@ function inspLatestOf(car){
       if (!k || k.indexOf(head) !== 0) continue;
       const date = k.slice(head.length);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-      if (date > latest && inspTextOf(car, date)) latest = date;
+      const r = inspRead(car, date);
+      if (date > latest && r && ((r.text || "").trim() || r.done)) latest = date;
     }
   } catch(e){}
   const pds = inspCarPhotoDates[car];
@@ -3108,7 +3149,7 @@ function inspLatestOf(car){
   const sst = inspSharedState[car];
   if (sst && sst.dates) Object.keys(sst.dates).forEach(d => {
     const e = sst.dates[d];
-    if (e && (e.t || e.w || (e.p && e.p.length)) && d > latest) latest = d;
+    if (e && (e.t || e.g || (e.p && e.p.length)) && d > latest) latest = d;
   });
   return latest;
 }
@@ -3764,17 +3805,20 @@ function renderInspCarBody(){
   for (let d = 1; d <= days; d++){
     const date = inspDateStr(y, m, d);
     const dow = new Date(y, m - 1, d).getDay();
-    const has = !!byDay[d];
+    const rec = byDay[d] || null;
     const picsN = inspPhotoItemsOf(inspCurCar, date).length;
+    const done = !!(rec && rec.done);
+    const hasText = !!(rec && String(rec.text || "").trim());
+    const has = done || hasText || picsN > 0;   // 점검자 이름만 있는 기록은 달력에 표시하지 않는다
     const drivers = inspDriversOf(inspMonth, inspCurCar, d);
     const drvLabel = drivers.length ? ` 운전 ${drivers.join(", ")}` : "";
-    const cls = ["icell", dow === 0 ? "sun" : "", dow === 6 ? "sat" : "", has ? "has" : "",
+    const cls = ["icell", dow === 0 ? "sun" : "", dow === 6 ? "sat" : "", has ? "has" : "", done ? "done" : "",
                  date === today ? "today" : "", date === inspSel ? "selected" : ""].filter(Boolean).join(" ");
-    html += `<button type="button" class="${cls}" data-date="${date}" aria-label="${m}월 ${d}일${drvLabel}${has ? " 점검 기록 있음" : ""}${picsN ? ` 사진 ${picsN}장` : ""}${date === today ? " 오늘" : ""}">`
+    html += `<button type="button" class="${cls}" data-date="${date}" aria-label="${m}월 ${d}일${drvLabel}${has ? " 점검 기록 있음" : ""}${picsN ? ` 사진 ${picsN}장` : ""}${done ? " 검차완료" : ""}${date === today ? " 오늘" : ""}">`
          +  `<span class="ic-day num">${d}</span>`
          +  (drivers.length ? `<span class="ic-drivers">${drivers.map(n => `<span class="ic-driver" data-driver="${inspEsc(n)}">${inspEsc(n)}</span>`).join("")}</span>` : "")
          +  (picsN ? `<span class="ic-pic" aria-hidden="true">📷</span>` : "")
-         +  (has ? `<span class="ic-mark">검차완료</span>` : "")
+         +  (done ? `<span class="ic-mark">검차완료</span>` : (hasText ? `<span class="ic-mark memo">메모</span>` : ""))
          +  `</button>`;
   }
   elInspGrid.innerHTML = html;
@@ -3787,7 +3831,7 @@ function renderInspCarBody(){
         const who = r.who && r.who.trim() ? `점검자 ${inspEsc(r.who.trim())}` : "점검자 없음";
         const text = (r.text || "").trim();
         return `<div class="insp-rec" data-rec-date="${r.date}">
-          <div class="insp-rec-d">${p.m}월 ${r.day}일 (${inspDow(r.date)}) <span class="w">· ${who}</span></div>
+          <div class="insp-rec-d">${p.m}월 ${r.day}일 (${inspDow(r.date)}) <span class="w">· ${who}</span>${r.done ? ` <span class="insp-rec-done">검차완료</span>` : ""}</div>
           ${text ? `<div class="insp-rec-t">${inspEsc(r.text)}</div>` : ""}
           ${inspRecPhotosHtml(inspCurCar, r.date)}
         </div>`;
@@ -3806,10 +3850,11 @@ function renderInspEditor(){
   dateBox.innerHTML = `${inspLongDate(inspSel)}${isTod ? `<span class="today-tag">오늘</span>` : ""} 점검`;
   const rec = inspRead(inspCurCar, inspSel);
   const pics = inspPhotoItemsOf(inspCurCar, inspSel);
-  const has = (!!rec && (!!(rec.text || "").trim() || !!(rec.who || "").trim())) || pics.length > 0;
+  const has = (!!rec && (!!(rec.text || "").trim() || !!(rec.who || "").trim() || !!rec.done)) || pics.length > 0;
   elInspWho.value = rec ? (rec.who || "") : "";
   elInspText.value = rec ? (rec.text || "") : "";
   elInspDel.hidden = !has;
+  renderInspDoneBtn(rec);
   refreshInspWhoChips();
   renderInspEditPhotos();
   setInspMsg("");
@@ -4066,7 +4111,15 @@ function refreshInspWhoChips(){
     b.textContent = (on ? "✓ " : "") + b.dataset.who;
   });
 }
-const INSP_AUTO_TEXT = "검차완료";   // 이름 칩을 누르면 점검 내용 칸에 자동으로 채워지는 말
+/* [INSP_DONE_TOGGLE_20261225] 이름 칩은 점검자만 고른다 — 저장하지 않는다(저장은 아래 저장 버튼). */
+function renderInspDoneBtn(rec){
+  const b = document.getElementById("inspDoneBtn");
+  if (!b) return;
+  const on = !!(rec && rec.done);
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-pressed", String(on));
+  b.textContent = on ? "✓ 검차완료" : "검차완료";
+}
 elInspWhoChips.addEventListener("click", e => {
   const b = e.target.closest(".who-chip");
   if (!b) return;
@@ -4077,50 +4130,41 @@ elInspWhoChips.addEventListener("click", e => {
   else list.push(name);
   elInspWho.value = list.join(", ");
   refreshInspWhoChips();
+  setInspMsg("점검자를 바꿨습니다. 저장 버튼을 누르면 저장됩니다", "");
+});
 
+/* [검차완료 버튼] 날짜마다 검차완료를 켜고 끈다. 켜면 지금 적힌 점검자·점검 내용을 함께 저장한다.
+   누른 시각은 따로 남기지 않는다(공유 차례를 맞추는 ts 는 지금처럼 기록). */
+document.getElementById("inspDoneBtn").addEventListener("click", () => {
+  if (!inspCurCar || !inspSel) return;
   const p = inspParts(inspSel);
-  const who = elInspWho.value.trim();
-  const curText = elInspText.value.trim();
   const prev = inspRead(inspCurCar, inspSel);
-  const prevText = prev ? (prev.text || "").trim() : "";
-
-  if (who){
-    // 점검자가 1명 이상이면 바로 자동 저장. 내용 칸이 비어 있을 때만 '검차완료'로 채운다(적어 둔 메모는 유지).
-    let text = curText;
-    if (!text){ text = INSP_AUTO_TEXT; elInspText.value = text; }
-    const savedTs = Date.now();
-    if (!inspWrite(inspCurCar, inspSel, text, who, savedTs)){
+  const wasDone = !!(prev && prev.done);
+  let text = elInspText.value.trim();
+  const who = elInspWho.value.trim();
+  const savedTs = Date.now();
+  if (!wasDone){
+    if (!inspWrite(inspCurCar, inspSel, text, who, savedTs, true)){
       setInspMsg("저장하지 못했습니다. 저장 공간을 확인해 주세요", "err");
       return;
     }
     renderInspCarBody();
-    setInspMsg(`${p.m}월 ${p.d}일 검차완료 저장됨 ✓`, "ok");
-    inspShareAfterSave(inspCurCar, inspSel, text, who, savedTs, `${p.m}월 ${p.d}일 검차완료 저장됨 ✓`);
+    setInspMsg(`${p.m}월 ${p.d}일 검차완료 ✓`, "ok");
+    inspShareAfterSave(inspCurCar, inspSel, text, who, savedTs, `${p.m}월 ${p.d}일 검차완료 ✓`, true);
     return;
   }
-
-  // 마지막 이름까지 빼서 점검자가 0명이 되면 빈 기록을 새로 만들지 않는다.
-  if (curText && curText !== INSP_AUTO_TEXT){
-    // 적어 둔 메모가 있으면 점검자만 비운 채 저장
-    const savedTs2 = Date.now();
-    if (!inspWrite(inspCurCar, inspSel, curText, "", savedTs2)){
-      setInspMsg("저장하지 못했습니다. 저장 공간을 확인해 주세요", "err");
-      return;
-    }
-    renderInspCarBody();
-    setInspMsg(`${p.m}월 ${p.d}일 저장됨 (점검자 없음)`, "ok");
-    inspShareAfterSave(inspCurCar, inspSel, curText, "", savedTs2, `${p.m}월 ${p.d}일 저장됨 (점검자 없음)`);
-    return;
-  }
-  if (curText === INSP_AUTO_TEXT && prev && prevText === INSP_AUTO_TEXT){
-    // 이름을 눌러 자동으로 생긴 '검차완료' 기록이면 그 선택을 되돌린다
+  // 한 번 더 누르면 취소. 예전 이름 칩이 자동으로 넣었던 '검차완료' 글자는 태그였으므로 함께 지운다.
+  if (text === INSP_AUTO_TEXT) text = "";
+  const pics = inspPhotoItemsOf(inspCurCar, inspSel);
+  if (!text && !who && !pics.length){
     inspRemove(inspCurCar, inspSel);
-    renderInspCarBody();
-    setInspMsg(`${p.m}월 ${p.d}일 검차완료를 취소했습니다`, "ok");
-    inspShareRecord(inspCurCar, inspSel, "", "", Date.now());
+  } else if (!inspWrite(inspCurCar, inspSel, text, who, savedTs, false)){
+    setInspMsg("저장하지 못했습니다. 저장 공간을 확인해 주세요", "err");
     return;
   }
-  setInspMsg("점검자를 골라 주세요", "");
+  renderInspCarBody();
+  setInspMsg(`${p.m}월 ${p.d}일 검차완료를 취소했습니다`, "ok");
+  inspShareRecord(inspCurCar, inspSel, text, who, savedTs, false);
 });
 elInspWho.addEventListener("input", refreshInspWhoChips);
 
@@ -4193,20 +4237,22 @@ document.getElementById("inspSave").addEventListener("click", () => {
   if (!inspCurCar || !inspSel) return;
   const text = elInspText.value.trim();
   const who = elInspWho.value.trim();
-  if (!text){
-    setInspMsg("점검 내용을 먼저 적어 주세요", "err");
+  const prev = inspRead(inspCurCar, inspSel);
+  const done = !!(prev && prev.done);   // [INSP_DONE_TOGGLE_20261225] 저장은 검차완료를 저절로 켜지 않는다(이미 켜져 있으면 그대로)
+  if (!text && !who){
+    setInspMsg("점검 내용이나 점검자를 먼저 넣어 주세요", "err");
     try { elInspText.focus(); } catch(e){}
     return;
   }
   const savedTs = Date.now();
-  if (!inspWrite(inspCurCar, inspSel, text, who, savedTs)){
+  if (!inspWrite(inspCurCar, inspSel, text, who, savedTs, done)){
     setInspMsg("저장하지 못했습니다. 저장 공간을 확인해 주세요", "err");
     return;
   }
   const p = inspParts(inspSel);
   renderInspCarBody();
-  setInspMsg(`${p.m}월 ${p.d}일 점검 내용을 저장했습니다 ✓`, "ok");
-  inspShareAfterSave(inspCurCar, inspSel, text, who, savedTs, `${p.m}월 ${p.d}일 점검 내용을 저장했습니다 ✓`);
+  setInspMsg(`${p.m}월 ${p.d}일 저장했습니다 ✓`, "ok");
+  inspShareAfterSave(inspCurCar, inspSel, text, who, savedTs, `${p.m}월 ${p.d}일 저장했습니다 ✓`, done);
 });
 elInspDel.addEventListener("click", async () => {
   if (!inspCurCar || !inspSel) return;
