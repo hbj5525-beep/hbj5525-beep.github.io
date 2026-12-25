@@ -597,12 +597,6 @@
   .icell.has .ic-driver{color:var(--work)}
   .icell:active{filter:brightness(.95)}
 
-  /* ── 차량 점검 달력: 운전 기사 이름 바꾸기 안내·시트 ── */
-  .insp-drv-hint{margin:8px 14px 0;font-size:12.5px;font-weight:700;line-height:1.45;color:var(--soft)}
-  .insp-drv-hint.ok{color:var(--work)}
-  .insp-drv-hint.err{color:var(--off)}
-  .drv-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;white-space:normal;padding:4px 2px}
-  .drv-chip .who-sub{display:block;font-size:10px;font-weight:600;opacity:.82;margin-top:1px;letter-spacing:-.03em}
 
   .insp-rec{border-top:1px solid var(--line);padding:10px 2px 4px}
   .insp-rec:first-child{border-top:0;padding-top:2px}
@@ -662,12 +656,45 @@
   .insp-done-hint{margin:6px 2px 0;font-size:12px;font-weight:600;color:var(--soft);
                   line-height:1.45;word-break:keep-all}
   .ic-mark.memo{color:var(--soft);font-weight:700}
+  /* [INSP_MEMO_LABEL_20261225] '점검내용' 네 글자가 좁은 칸에서도 한 줄로 들어가게 */
+  .icell .ic-mark{max-width:100%;white-space:nowrap}
+  @media (max-width:380px){ .icell .ic-mark{font-size:8.5px;letter-spacing:-.06em} }
   .insp-rec-done{
     display:inline-block;margin-left:5px;font-size:11.5px;font-weight:800;vertical-align:middle;
     background:#dcfce7;color:#15803d;padding:1px 8px;border-radius:99px;white-space:nowrap;
   }
   @media (prefers-color-scheme: dark){
     .insp-rec-done{background:#14361f;color:#86efac}
+  }
+  /* [선택한 날 점검 기록] INSP_DAY_DETAIL_20261225 */
+  .insp-daydetail{border:1.5px solid var(--work)}
+  .insp-dd-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .insp-dd-date{font-size:16px;font-weight:800;color:var(--ink);line-height:1.35;word-break:keep-all}
+  .insp-dd-tag{
+    display:inline-block;margin-left:5px;font-size:11.5px;font-weight:800;vertical-align:middle;
+    background:var(--today-ring);color:#fff;padding:1px 8px;border-radius:99px;
+  }
+  .insp-dd-done{
+    display:inline-block;margin-left:5px;font-size:11.5px;font-weight:800;vertical-align:middle;
+    background:#dcfce7;color:#15803d;padding:1px 8px;border-radius:99px;white-space:nowrap;
+  }
+  .insp-dd-edit{
+    flex:none;min-height:34px;padding:5px 12px;border-radius:99px;border:1.5px solid var(--work);
+    background:var(--card);color:var(--work);font-family:inherit;font-size:12.5px;font-weight:800;
+    cursor:pointer;white-space:nowrap;
+  }
+  .insp-dd-edit:active{filter:brightness(.95)}
+  .insp-dd-edit:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .insp-dd-meta{display:flex;flex-wrap:wrap;gap:3px 10px;margin:7px 2px 0;font-size:13.5px;font-weight:700;color:var(--soft)}
+  .insp-dd-meta .who{color:var(--ink);font-weight:800}
+  .insp-dd-text{
+    margin:6px 2px 0;font-size:15.5px;font-weight:600;line-height:1.6;color:var(--ink);
+    white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  }
+  .insp-dd-empty{margin:7px 2px 0;font-size:14.5px;font-weight:600;color:var(--soft)}
+  .insp-dd-pics{margin:8px 2px 0}
+  @media (prefers-color-scheme: dark){
+    .insp-dd-done{background:#14361f;color:#86efac}
   }
   .insp-del{
     width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;
@@ -833,7 +860,7 @@
       <div class="grid" id="inspGrid"></div>
     </div>
 
-    <div class="insp-drv-hint" id="inspDriverHint" hidden></div>
+    <div class="insp-card insp-daydetail" id="inspDayDetail"></div>
 
     <div class="insp-card">
       <div class="insp-card-t"><span id="inspRecTitle">점검 기록</span><span class="c" id="inspRecCount"></span></div>
@@ -943,26 +970,6 @@
       <div class="pin-msg" id="pinMsg"></div>
       <button type="button" class="btn primary" id="pinSubmit" style="width:100%">잠금 풀기</button>
       <div class="sheet-note" style="margin-top:12px">한 번 맞게 넣으면 이 폰은 다시 묻지 않아요. 다른 폰에서는 근무를 고칠 수 없어요.</div>
-    </div>
-  </div>
-</div>
-
-<!-- 차량 점검 달력: 운전 기사 이름 바꾸기 (근무 수정과 같은 잠금 — 잠금 푼 폰이면 누구 이름이든) -->
-<div class="sheet-backdrop" id="inspDriverBackdrop">
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="운전 기사 바꾸기">
-    <div class="sheet-head" id="inspDriverHead">
-      <div class="sh-title" id="inspDriverTitle">운전 기사 바꾸기</div>
-      <button type="button" class="sh-x" id="inspDriverClose" aria-label="닫기">✕</button>
-      <div class="sh-sub" id="inspDriverSub" style="grid-column:1/-1;font-size:12px;opacity:.9;margin-top:6px"></div>
-    </div>
-    <div class="sheet-body">
-      <div class="who-grid" id="inspDriverChips"></div>
-      <div class="pin-msg" id="inspDriverMsg" role="status" aria-live="polite" style="margin-top:8px"></div>
-      <div style="display:flex;gap:8px;margin-top:6px">
-        <button type="button" class="btn" id="inspDriverCancel" style="flex:1">취소</button>
-        <button type="button" class="btn primary" id="inspDriverSave" style="flex:1">저장</button>
-      </div>
-      <div class="sheet-note" style="margin-top:10px">저장하면 근무표의 그 날 그 차 배차도 같이 바뀌어요.</div>
     </div>
   </div>
 </div>
@@ -3766,7 +3773,7 @@ function renderInspCarBody(){
          +  `<span class="ic-day num">${d}</span>`
          +  (drivers.length ? `<span class="ic-driver">${drivers.map(n => `<span class="ic-drv-name" data-driver="${inspEsc(n)}">${inspEsc(n)}</span>`).join(", ")}</span>` : "")
          +  (picsN ? `<span class="ic-pic" aria-hidden="true">📷</span>` : "")
-         +  (done ? `<span class="ic-mark">검차완료</span>` : (hasText ? `<span class="ic-mark memo">메모</span>` : ""))
+         +  (done ? `<span class="ic-mark">검차완료</span>` : (hasText ? `<span class="ic-mark memo">점검내용</span>` : ""))
          +  `</button>`;
   }
   elInspGrid.innerHTML = html;
@@ -3787,8 +3794,48 @@ function renderInspCarBody(){
     : `<div class="insp-empty">이 달 점검 기록 없음</div>`;
 
   renderInspEditor();
-  if (typeof renderInspDrvHint === "function") renderInspDrvHint();
+  renderInspDayDetail();
   if (typeof inspSharedQueuePhotos === "function") inspSharedQueuePhotos(inspCurCar, inspMonth);
+}
+
+/* ── 선택한 날 점검 기록 (달력 바로 아래 인라인 카드) ── INSP_DAY_DETAIL_20261225 ──
+   날짜를 누르면 팝업·자동 스크롤 없이 이 카드 내용만 그 날짜로 바뀐다.
+   운전 기사는 읽기 전용 표시 — 근무표에서 고친 배차가 그대로 여기에 올라온다. */
+function renderInspDayDetail(){
+  const box = document.getElementById("inspDayDetail");
+  if (!box) return;
+  if (!inspCurCar || !inspSel){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  const date = inspSel;
+  const p = inspParts(date);
+  const rec = inspRead(inspCurCar, date);
+  const text = rec ? String(rec.text || "") : "";
+  const who = rec ? String(rec.who || "").trim() : "";
+  const done = !!(rec && rec.done);
+  const pics = inspPhotoItemsOf(inspCurCar, date);
+  const drivers = inspDriversOf(inspCurCar, date.slice(0, 7), p.d);
+  const isTod = date === inspTodayStr();
+  const hasAny = !!(text.trim() || who || done || pics.length);
+  let h = `<div class="insp-dd-head">`
+        + `<div class="insp-dd-date">${p.m}월 ${p.d}일 (${inspDow(date)})`
+        + (isTod ? `<span class="insp-dd-tag">오늘</span>` : "")
+        + (done ? `<span class="insp-dd-done">검차완료</span>` : "")
+        + `</div>`
+        + `<button type="button" class="insp-dd-edit" id="inspDayEditBtn">적기/수정</button>`
+        + `</div>`;
+  h += `<div class="insp-dd-meta">`
+     + (drivers.length ? `<span class="insp-dd-drv">운전 ${inspEsc(drivers.join(", "))}</span>` : "")
+     + `<span class="insp-dd-who${who ? " who" : ""}">${who ? ("점검자 " + inspEsc(who)) : "점검자 없음"}</span>`
+     + `</div>`;
+  if (text.trim()) h += `<div class="insp-dd-text">${inspEsc(text)}</div>`;
+  if (pics.length) h += `<div class="insp-dd-pics insp-thumbs">${pics.map((it, i) => inspThumbHtml(inspCurCar, date, i, it)).join("")}</div>`;
+  if (!hasAny) h += `<div class="insp-dd-empty">이 날 점검 기록 없음</div>`;
+  box.innerHTML = h;
+  const eb = document.getElementById("inspDayEditBtn");
+  if (eb) eb.addEventListener("click", function(){
+    const ed = document.getElementById("inspEdit");
+    if (ed && ed.scrollIntoView){ try { ed.scrollIntoView({ behavior: "smooth", block: "start" }); } catch(err){} }
+  });
 }
 
 function renderInspEditor(){
@@ -3809,198 +3856,6 @@ function renderInspEditor(){
   setInspPhotoMsg("");
 }
 
-/* ── 점검 달력의 '운전 기사 이름' 바꾸기 ── INSP_DRV_EDIT ──
-   날짜 칸에 적힌 운전 기사 이름을 누르면 그 날 그 차의 운전 기사를 바꾼다.
-   저장은 근무표 수정과 같은 곳(공유 shift 칸 · 이 폰 shift 저장 · YYYY-MM-DD|이름 키)에 한다.
-   고치기도 근무 수정과 같은 잠금(잠금 푼 폰이면 누구 이름이든)이 열려 있어야 된다. */
-let inspDrvEdit = null;          // { car, date, oldName, pick }
-let inspDrvPending = null;       // 잠긴 폰에서 이름을 눌러 PIN 시트가 열려 있는 동안 기억
-let inspDrvHintMsg = "", inspDrvHintKind = "", inspDrvHintTimer = null;
-
-function inspDrvShiftCtx(date){
-  const s = String(date || "");
-  return { mk: s.slice(0, 7), d: Number(s.slice(8, 10)) };
-}
-function inspDrvEffective(name, mk, d){
-  let roster = null;
-  try { const info = monthInfo(mk); roster = (info && info.roster) || null; } catch(e){ roster = null; }
-  let p = null;
-  (roster || []).forEach(function(x){ if (x && x.name === name) p = x; });
-  if (!p) return null;
-  const e = (p.d && p.d[d - 1]) || null;
-  if (!e) return null;
-  let g;
-  if (e.o && e.s) g = { type:"special", route:(e.m || "특이"), time:"", car:"", note:"" };
-  else if (e.o) g = { type:"off", route:"휴", time:"", car:"", note:(e.m || "") };
-  else g = { type:"work", route:"", time:(e.t || ""), car:String(e.c == null ? "" : e.c), note:"" };
-  let ov = null;
-  try { ov = (typeof shiftPickOverride === "function") ? shiftPickOverride(mk, d, name) : null; } catch(err){ ov = null; }
-  if (ov){
-    g = { type:(ov.type === "work" ? "work" : (ov.type === "special" ? "special" : "off")),
-          route:(ov.route || g.route), time:(ov.time || ""),
-          car:(ov.type === "work" ? String(ov.car || "") : ""), note:(ov.note || "") };
-  }
-  return g;
-}
-function inspDrvCtxNames(car, date){
-  const c = inspDrvShiftCtx(date);
-  try { return inspDriversOf(car, c.mk, c.d); } catch(e){ return []; }
-}
-function inspDrvDenyMsg(){
-  return (typeof shiftEditDenyMsg === "function") ? shiftEditDenyMsg() : "근무 수정이 잠겨 있어요. 잠금 숫자를 먼저 풀어 주세요.";
-}
-function inspDrvHintDefault(){
-  if (typeof shiftEditIsUnlocked !== "function") return "";
-  if (!shiftEditIsUnlocked()) return "🔒 운전 기사 이름 수정이 잠겨 있어요. 잠금 숫자 네 자리를 넣으면 열려요.";
-  if (typeof shiftSharedOnline !== "undefined" && !shiftSharedOnline) return "인터넷이 없어 마지막으로 받아 둔 근무표를 보여 주고 있어요. 연결되면 운전 기사 이름 수정이 열려요.";
-  return "운전 기사 이름을 누르면 그 날 그 차의 운전 기사를 바꿀 수 있어요.";
-}
-function renderInspDrvHint(){
-  const el = document.getElementById("inspDriverHint");
-  if (!el) return;
-  let flash = inspDrvHintMsg;
-  // 지난 성공 안내는 잠금·이름 상태가 바뀌면 지운다
-  if (flash && inspDrvHintKind === "ok" && typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()){ flash = ""; inspDrvHintMsg = ""; inspDrvHintKind = ""; }
-  const msg = flash || inspDrvHintDefault();
-  el.textContent = msg || "";
-  el.hidden = !msg;
-  el.className = "insp-drv-hint" + (flash ? (" " + (inspDrvHintKind || "")) : "");
-}
-function setInspDrvHint(msg, kind){
-  if (inspDrvHintTimer){ clearTimeout(inspDrvHintTimer); inspDrvHintTimer = null; }
-  inspDrvHintMsg = msg || ""; inspDrvHintKind = kind || "";
-  if (msg && kind === "ok") inspDrvHintTimer = setTimeout(function(){ inspDrvHintMsg = ""; inspDrvHintKind = ""; renderInspDrvHint(); }, 5000);
-  renderInspDrvHint();
-}
-/* 이름을 눌렀을 때: 잠긴 폰은 PIN 시트, 잠금 푼 폰이면 바로 바꾸기 시트 */
-function inspDrvNameClick(car, date, name){
-  if (typeof shiftEditIsUnlocked !== "function") return;
-  if (!shiftEditIsUnlocked()){ inspDrvPending = { car:String(car), date:String(date), name:String(name || "") }; openPinSheet(); return; }
-  inspDrvPending = null;
-  if (typeof shiftSharedOnline !== "undefined" && !shiftSharedOnline){ setInspDrvHint(inspDrvDenyMsg(), "err"); return; }
-  if (typeof shiftEditCanEdit === "function" && !shiftEditCanEdit()){ openPinSheet(); return; }
-  inspDrvOpenSheet(car, date, name);
-}
-/* PIN 을 맞혀 잠금이 풀리면, 눌렀던 이름의 바꾸기 시트를 이어서 연다 */
-function inspDrvAfterUnlock(){
-  const q = inspDrvPending; inspDrvPending = null;
-  if (!q) return;
-  if (typeof inspView === "undefined" || inspView !== "car" || String(inspCurCar) !== q.car) return;
-  if (typeof shiftEditCanEdit !== "function" || !shiftEditCanEdit()) return;
-  inspDrvOpenSheet(q.car, q.date, q.name);
-}
-function inspDrvOpenSheet(car, date, oldName){
-  inspDrvPending = null;
-  inspDrvEdit = { car: String(car), date: String(date), oldName: String(oldName || ""), pick: String(oldName || "") };
-  inspDrvDrawSheet();
-  const bd = document.getElementById("inspDriverBackdrop");
-  if (bd) bd.classList.add("show");
-}
-function closeInspDriverSheet(){
-  const bd = document.getElementById("inspDriverBackdrop");
-  if (bd) bd.classList.remove("show");
-  inspDrvEdit = null;
-}
-function inspDrvPickInfo(name, mk, d, car){
-  const g = inspDrvEffective(name, mk, d);
-  if (!g) return "";
-  if (g.type === "work"){
-    if (!g.car) return "차 없음";
-    return (g.car === String(car) ? "이 차" : (g.car + "호"));
-  }
-  return (g.type === "special" ? "특이" : "휴무");
-}
-function inspDrvDrawSheet(){
-  if (!inspDrvEdit) return;
-  const ed = inspDrvEdit;
-  const c = inspDrvShiftCtx(ed.date);
-  const p = inspParts(ed.date);
-  const title = document.getElementById("inspDriverTitle");
-  const sub = document.getElementById("inspDriverSub");
-  if (title) title.textContent = "운전 기사 바꾸기";
-  if (sub) sub.textContent = p.m + "월 " + p.d + "일 (" + inspDow(ed.date) + ") · " + ed.car + "호 — 지금 적힌 이름: " + ed.oldName;
-  const chips = document.getElementById("inspDriverChips");
-  if (chips){
-    let html = inspPeopleNames().map(function(n){
-      const st = inspDrvPickInfo(n, c.mk, c.d, ed.car);
-      const on = (n === ed.pick);
-      return `<button type="button" class="who-chip drv-chip${on ? " on" : ""}" data-drv="${inspEsc(n)}" aria-pressed="${on ? "true" : "false"}">`
-        + `<span>${inspEsc(n)}</span>` + (st ? `<span class="who-sub">${inspEsc(st)}</span>` : "") + `</button>`;
-    }).join("");
-    const noneOn = (ed.pick === "");
-    html += `<button type="button" class="who-chip drv-chip${noneOn ? " on" : ""}" data-drv="" aria-pressed="${noneOn ? "true" : "false"}"><span>기사 없음</span><span class="who-sub">이 날 빼기</span></button>`;
-    chips.innerHTML = html;
-  }
-  const msg = document.getElementById("inspDriverMsg");
-  if (msg){
-    let t = "";
-    if (ed.pick === "") t = "저장하면 " + ed.oldName + " 님이 이 날 " + ed.car + "호 배차에서 빠져요.";
-    else if (ed.pick !== ed.oldName){
-      const pg = inspDrvEffective(ed.pick, c.mk, c.d);
-      const og = inspDrvEffective(ed.oldName, c.mk, c.d);
-      if (pg && pg.type !== "work"){
-        t = ed.pick + " 님은 이 날 휴무예요. 저장하면 " + ed.oldName + " 님의 " + ((og && og.time) ? (og.time + " ") : "") + ((og && og.route && og.route !== "휴무") ? (og.route + " ") : "") + ed.car + "호 운전으로 바뀌어요.";
-      } else if (pg && pg.car && pg.car !== ed.car){
-        t = ed.pick + " 님은 지금 " + pg.car + "호 배차예요. 저장하면 " + pg.car + "호에서 빠지고 " + ed.car + "호로 와요.";
-      } else if (pg && pg.car === ed.car){
-        t = ed.pick + " 님은 이미 이 차 운전 기사예요. 저장하면 " + ed.oldName + " 님이 빠져요.";
-      } else {
-        t = "저장하면 " + ed.oldName + " 님 대신 " + ed.pick + " 님이 " + ed.car + "호 운전 기사가 돼요.";
-      }
-    }
-    msg.textContent = t; msg.className = "pin-msg";
-  }
-}
-function inspDrvSave(){
-  if (!inspDrvEdit) return;
-  const ed = inspDrvEdit;
-  const msg = document.getElementById("inspDriverMsg");
-  if (typeof shiftEditCanEdit !== "function" || !shiftEditCanEdit()){
-    if (msg){ msg.textContent = inspDrvDenyMsg(); msg.className = "pin-msg err"; }
-    return;
-  }
-  if (ed.pick === ed.oldName){ closeInspDriverSheet(); return; }
-  const c = inspDrvShiftCtx(ed.date);
-  const oldEff = inspDrvEffective(ed.oldName, c.mk, c.d);
-  if (!oldEff){ if (msg){ msg.textContent = "그 날 배차 정보를 찾을 수 없어요"; msg.className = "pin-msg err"; } return; }
-  let newObj = null;
-  if (ed.pick){
-    const pg = inspDrvEffective(ed.pick, c.mk, c.d);
-    if (!pg){ if (msg){ msg.textContent = ed.pick + " 님의 배차 정보를 찾을 수 없어요"; msg.className = "pin-msg err"; } return; }
-    if (pg.type === "work"){
-      newObj = { type:"work", route:(pg.route || "근무"), time:(pg.time || ""), car:ed.car, note:(pg.note || "") };
-    } else {
-      newObj = { type:"work", route:(oldEff.route || ""), time:(oldEff.time || ""), car:ed.car, note:"" };
-    }
-  }
-  const oldObj = { type:(oldEff.type === "work" ? "work" : oldEff.type), route:oldEff.route, time:oldEff.time, car:"", note:(oldEff.note || "") };
-  if (msg){ msg.textContent = "저장 중…"; msg.className = "pin-msg"; }
-  const done = function(res){
-    const arr = res || [];
-    if (arr.indexOf(false) >= 0 || arr.indexOf("denied") >= 0){
-      if (msg){ msg.textContent = inspDrvDenyMsg(); msg.className = "pin-msg err"; }
-      return;
-    }
-    const p = inspParts(ed.date);
-    const car = ed.car, oldName = ed.oldName, pick = ed.pick;
-    closeInspDriverSheet();
-    try { renderAll(); } catch(e){}
-    if (inspView === "car" && inspCurCar === String(car)) renderInspCarBody();
-    const to = pick ? (oldName + " → " + pick + " 님") : (oldName + " 님 빼기");
-    const allOk = arr.every(function(x){ return x === "ok"; });
-    const newer = arr.indexOf("newer") >= 0;
-    if (allOk) setInspDrvHint(p.m + "월 " + p.d + "일 " + car + "호 운전 기사 " + to + " · 바꿨어요 ✓ (다른 기사 폰에도 보여요)", "ok");
-    else if (newer) setInspDrvHint("공유된 더 최근 값이 있어 바꾸지 않았어요. 화면을 새로고침 해 보세요.", "err");
-    else setInspDrvHint(p.m + "월 " + p.d + "일 " + car + "호 운전 기사 " + to + " · 이 폰에 저장했어요 (인터넷이 되면 다른 기사 폰에도 올라가요)", "");
-  };
-  if (ed.pick){
-    shiftSaveNamedLocalAndShare(c.mk, c.d, ed.pick, newObj).then(function(r1){
-      return shiftSaveNamedLocalAndShare(c.mk, c.d, ed.oldName, oldObj).then(function(r2){ done([r1, r2]); });
-    });
-  } else {
-    shiftSaveNamedLocalAndShare(c.mk, c.d, ed.oldName, oldObj).then(function(r){ done(["ok", r]); });
-  }
-}
 /* 공유 값이 새로 들어오거나 잠금이 풀리면 점검 화면도 다시 그린다(적는 중인 메모는 건드리지 않음) */
 function inspRefreshDrvView(){
   try {
@@ -4008,31 +3863,13 @@ function inspRefreshDrvView(){
     if (inspView === "car" && inspCurCar && typeof renderInspCarBody === "function"){
       const rec = (typeof inspRead === "function" && inspSel) ? inspRead(inspCurCar, inspSel) : null;
       const typing = (typeof elInspText !== "undefined" && elInspText && ((elInspText.value || "") !== (rec ? (rec.text || "") : "") || (elInspWho.value || "") !== (rec ? (rec.who || "") : "")));
-      if (typing){ renderInspDrvHint(); return; }
+      if (typing){ return; }
       renderInspCarBody();
     } else if (inspView === "home" && typeof renderInspHome === "function"){
       renderInspHome();
     }
   } catch(e){}
 }
-(function bindInspDrvSheet(){
-  const bd = document.getElementById("inspDriverBackdrop");
-  if (!bd) return;
-  bd.addEventListener("click", function(e){ if (e.target === bd) closeInspDriverSheet(); });
-  const x1 = document.getElementById("inspDriverClose"); if (x1) x1.addEventListener("click", closeInspDriverSheet);
-  const x2 = document.getElementById("inspDriverCancel"); if (x2) x2.addEventListener("click", closeInspDriverSheet);
-  const sv = document.getElementById("inspDriverSave"); if (sv) sv.addEventListener("click", inspDrvSave);
-  const pc = document.getElementById("pinClose"); if (pc) pc.addEventListener("click", function(){ inspDrvPending = null; });
-  const pb = document.getElementById("pinBackdrop"); if (pb) pb.addEventListener("click", function(e){ if (e.target === pb) inspDrvPending = null; });
-  const ch = document.getElementById("inspDriverChips");
-  if (ch) ch.addEventListener("click", function(e){
-    const b = e.target.closest(".who-chip[data-drv]");
-    if (!b || !inspDrvEdit) return;
-    inspDrvEdit.pick = b.dataset.drv || "";
-    inspDrvDrawSheet();
-  });
-})();
-
 /* ── 점검자 이름 칩 (광주 기사 9명) ── */
 function inspPeopleNames(){
   try {
@@ -4151,24 +3988,13 @@ elInspGroups.addEventListener("click", e => {
   openInspCar(b.dataset.car);
 });
 elInspGrid.addEventListener("click", e => {
-  const drv = e.target.closest("[data-driver]");
-  if (drv && inspCurCar){
-    const cell = drv.closest(".icell[data-date]");
-    const dName = drv.dataset.driver || "";
-    const dDate = cell ? (cell.dataset.date || "") : "";
-    if (dDate){
-      inspSel = dDate;
-      renderInspCarBody();
-      inspDrvNameClick(inspCurCar, dDate, dName);
-    }
-    return;
-  }
+  // [INSP_DAY_DETAIL_20261225] 날짜 칸(숫자·빈 곳·운전 기사 이름) 어디를 눌러도 팝업·자동 스크롤 없이 그 날짜만 고른다.
   const cell = e.target.closest(".icell[data-date]");
-  if (!cell) return;
-  inspSel = cell.dataset.date;
-  renderInspCarBody();
-  const ed = document.getElementById("inspEdit");
-  if (ed && ed.scrollIntoView) { try { ed.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(err){} }
+  if (!cell || !inspCurCar) return;
+  const date = cell.dataset.date || "";
+  if (!date) return;
+  inspSel = date;
+  renderInspCarBody();   // 달력 바로 아래 #inspDayDetail 이 그 날 내용으로 바뀐다
 });
 
 /* ── 저장 · 지우기 ── */
