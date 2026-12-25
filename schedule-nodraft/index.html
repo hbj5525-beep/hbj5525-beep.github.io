@@ -592,21 +592,7 @@
   }
   .insp-lbl{display:block;font-size:12.5px;font-weight:700;color:var(--soft);margin:9px 2px 5px}
   .insp-lbl .h{font-weight:600}
-  .who-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-  .who-chip{
-    min-height:46px;padding:0 4px;border-radius:99px;border:1.5px solid var(--line);
-    background:var(--bg);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;
-    letter-spacing:-.02em;cursor:pointer;white-space:nowrap;
-  }
-  .who-chip.on{background:var(--work);border-color:var(--work);color:#fff}
-  .who-chip:active{filter:brightness(.95)}
-  .who-chip:focus-visible{outline:2px solid var(--work);outline-offset:2px}
-  .insp-who{
-    width:100%;min-height:50px;padding:9px 12px;border-radius:12px;
-    border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
-    font-family:inherit;font-size:17px;font-weight:700;outline:none;
-  }
-  .insp-who:focus{border-color:var(--work)}
+  /* [INSP_NO_WHO_20261225] 점검자 선택 칸 삭제로 .who-grid/.who-chip/.insp-who 스타일 제거 */
   .insp-text{
     width:100%;min-height:120px;padding:11px 12px;border-radius:12px;
     border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
@@ -751,12 +737,10 @@
     background:#7f1d1d;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
   }
   @media (prefers-color-scheme: dark){
-    .who-chip.on{color:#0b1b33}
     .car-today,.insp-edit-date .today-tag{color:#3b1a00}
     .car-info.warn{color:#fdba74}
   }
   @media (min-width:600px){
-    .who-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
     .icell{min-height:70px}
   }
   @media (max-height:720px){
@@ -856,10 +840,6 @@
         <button type="button" class="insp-done" id="inspDoneBtn" aria-pressed="false">검차완료</button>
         <div class="insp-done-hint" id="inspDoneHint">검차완료 시 검차완료 버튼을 누르세요</div>
       </div>
-
-      <label class="insp-lbl" for="inspWho">점검자 <span class="h">(이름을 누르면 점검자로 선택됩니다)</span></label>
-      <div class="who-grid" id="inspWhoChips"></div>
-      <input type="text" class="insp-who" id="inspWho" placeholder="점검자 이름" autocomplete="off" style="margin-top:8px">
 
       <label class="insp-lbl" for="inspText">점검 내용</label>
       <textarea class="insp-text" id="inspText" rows="4" placeholder="예: 엔진오일 교환, 타이어 공기압 점검, 브레이크 패드 확인"></textarea>
@@ -3203,8 +3183,6 @@ const elInspGrid = document.getElementById("inspGrid");
 const elInspRecords = document.getElementById("inspRecords");
 const elInspRecTitle = document.getElementById("inspRecTitle");
 const elInspRecCount = document.getElementById("inspRecCount");
-const elInspWhoChips = document.getElementById("inspWhoChips");
-const elInspWho = document.getElementById("inspWho");
 const elInspText = document.getElementById("inspText");
 const elInspDel = document.getElementById("inspDel");
 const elInspMsg = document.getElementById("inspMsg");
@@ -3762,7 +3740,6 @@ function renderInspCarView(){
   document.getElementById("inspBack").addEventListener("click", backToInspHome);
   document.getElementById("inspPrev").addEventListener("click", () => shiftInspMonth(-1));
   document.getElementById("inspNext").addEventListener("click", () => shiftInspMonth(+1));
-  renderInspWhoChips();
   elInspHome.hidden = true;
   elInspCar.hidden = false;
   renderInspCarBody();
@@ -3835,10 +3812,11 @@ function renderInspCarBody(){
   elInspRecords.innerHTML = recs.length
     ? recs.map(r => {
         const p = inspParts(r.date);
-        const who = r.who && r.who.trim() ? `점검자 ${inspEsc(r.who.trim())}` : "점검자 없음";
+        // [INSP_NO_WHO_20261225] 점검자 칸 삭제: 예전 기록에 w 가 있을 때만 표시, 없으면 점검자 문구를 그리지 않는다
+        const who = r.who && r.who.trim() ? `점검자 ${inspEsc(r.who.trim())}` : "";
         const text = (r.text || "").trim();
         return `<div class="insp-rec" data-rec-date="${r.date}">
-          <div class="insp-rec-d">${p.m}월 ${r.day}일 (${inspDow(r.date)}) <span class="w">· ${who}</span>${r.done ? ` <span class="insp-rec-done">검차완료</span>` : ""}</div>
+          <div class="insp-rec-d">${p.m}월 ${r.day}일 (${inspDow(r.date)})${who ? ` <span class="w">· ${who}</span>` : ""}${r.done ? ` <span class="insp-rec-done">검차완료</span>` : ""}</div>
           ${text ? `<div class="insp-rec-t">${inspEsc(r.text)}</div>` : ""}
           ${inspRecPhotosHtml(inspCurCar, r.date)}
         </div>`;
@@ -3875,10 +3853,10 @@ function renderInspDayDetail(){
         + `</div>`
         + `<button type="button" class="insp-dd-edit" id="inspDayEditBtn">적기/수정</button>`
         + `</div>`;
-  h += `<div class="insp-dd-meta">`
-     + (drivers.length ? `<span class="insp-dd-drv">운전 ${inspEsc(drivers.join(", "))}</span>` : "")
-     + `<span class="insp-dd-who${who ? " who" : ""}">${who ? ("점검자 " + inspEsc(who)) : "점검자 없음"}</span>`
-     + `</div>`;
+  // [INSP_NO_WHO_20261225] 점검자 칸 삭제: w 가 있는 예전 기록만 '점검자 ○○' 표시, 메타 줄은 내용이 있을 때만 그린다
+  let meta = drivers.length ? `<span class="insp-dd-drv">운전 ${inspEsc(drivers.join(", "))}</span>` : "";
+  if (who) meta += `<span class="insp-dd-who who">점검자 ${inspEsc(who)}</span>`;
+  if (meta) h += `<div class="insp-dd-meta">${meta}</div>`;
   if (text.trim()) h += `<div class="insp-dd-text">${inspEsc(text)}</div>`;
   if (pics.length) h += `<div class="insp-dd-pics insp-thumbs">${pics.map((it, i) => inspThumbHtml(inspCurCar, date, i, it)).join("")}</div>`;
   if (!hasAny) h += `<div class="insp-dd-empty">이 날 점검 기록 없음</div>`;
@@ -3898,11 +3876,9 @@ function renderInspEditor(){
   const rec = inspRead(inspCurCar, inspSel);
   const pics = inspPhotoItemsOf(inspCurCar, inspSel);
   const has = (!!rec && (!!(rec.text || "").trim() || !!(rec.who || "").trim() || !!rec.done)) || pics.length > 0;
-  elInspWho.value = rec ? (rec.who || "") : "";
   elInspText.value = rec ? (rec.text || "") : "";
   elInspDel.hidden = !has;
   renderInspDoneBtn(rec);
-  refreshInspWhoChips();
   renderInspEditPhotos();
   setInspMsg("");
   setInspPhotoMsg("");
@@ -3914,7 +3890,7 @@ function inspRefreshDrvView(){
     if (typeof inspView === "undefined" || typeof elViewInspect === "undefined" || !elViewInspect || elViewInspect.hidden) return;
     if (inspView === "car" && inspCurCar && typeof renderInspCarBody === "function"){
       const rec = (typeof inspRead === "function" && inspSel) ? inspRead(inspCurCar, inspSel) : null;
-      const typing = (typeof elInspText !== "undefined" && elInspText && ((elInspText.value || "") !== (rec ? (rec.text || "") : "") || (elInspWho.value || "") !== (rec ? (rec.who || "") : "")));
+      const typing = (typeof elInspText !== "undefined" && elInspText && ((elInspText.value || "") !== (rec ? (rec.text || "") : "")));
       if (typing){ return; }
       renderInspCarBody();
     } else if (inspView === "home" && typeof renderInspHome === "function"){
@@ -3922,35 +3898,7 @@ function inspRefreshDrvView(){
     }
   } catch(e){}
 }
-/* ── 점검자 이름 칩 (앱 기사 8명) ── */
-function inspPeopleNames(){
-  try {
-    if (typeof ROSTER !== "undefined" && ROSTER && ROSTER.length){
-      const names = ROSTER.map(p => p && p.name).filter(Boolean);
-      if (names.length) return names;
-    }
-  } catch(e){}
-  return ["이학수", "정연호", "하법진", "정영주", "김민수", "문기석", "박상배", "박금우"];
-}
-function inspWhoList(s){
-  return String(s || "").split(",").map(x => x.trim()).filter(Boolean);
-}
-function renderInspWhoChips(){
-  elInspWhoChips.innerHTML = inspPeopleNames().map(n =>
-    `<button type="button" class="who-chip" data-who="${inspEsc(n)}" aria-pressed="false">${inspEsc(n)}</button>`
-  ).join("");
-  refreshInspWhoChips();
-}
-function refreshInspWhoChips(){
-  const list = inspWhoList(elInspWho.value);
-  elInspWhoChips.querySelectorAll(".who-chip").forEach(b => {
-    const on = list.indexOf(b.dataset.who) > -1;
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-pressed", String(on));
-    b.textContent = (on ? "✓ " : "") + b.dataset.who;
-  });
-}
-/* [INSP_DONE_TOGGLE_20261225] 이름 칩은 점검자만 고른다 — 저장하지 않는다(저장은 아래 저장 버튼). */
+/* [검차완료 버튼] 켜짐/꺼짐 표시를 바꾼다. */
 function renderInspDoneBtn(rec){
   const b = document.getElementById("inspDoneBtn");
   if (!b) return;
@@ -3959,20 +3907,8 @@ function renderInspDoneBtn(rec){
   b.setAttribute("aria-pressed", String(on));
   b.textContent = on ? "✓ 검차완료" : "검차완료";
 }
-elInspWhoChips.addEventListener("click", e => {
-  const b = e.target.closest(".who-chip");
-  if (!b) return;
-  if (!inspCurCar || !inspSel) return;
-  const name = b.dataset.who;
-  let list = inspWhoList(elInspWho.value);
-  if (list.indexOf(name) > -1) list = list.filter(x => x !== name);
-  else list.push(name);
-  elInspWho.value = list.join(", ");
-  refreshInspWhoChips();
-  setInspMsg("점검자를 바꿨습니다. 저장 버튼을 누르면 저장됩니다", "");
-});
-
-/* [검차완료 버튼] 날짜마다 검차완료를 켜고 끈다. 켜면 지금 적힌 점검자·점검 내용을 함께 저장한다.
+/* [검차완료 버튼] 날짜마다 검차완료를 켜고 끈다. 켜면 지금 적힌 점검 내용을 저장한다.
+   [INSP_NO_WHO_20261225] 점검자 칸이 없어졌으니 점검자(w)는 이전 기록 값을 그대로 이어 쓰고, 새 기록은 빈 값이다.
    누른 시각은 따로 남기지 않는다(공유 차례를 맞추는 ts 는 지금처럼 기록). */
 document.getElementById("inspDoneBtn").addEventListener("click", () => {
   if (!inspCurCar || !inspSel) return;
@@ -3980,7 +3916,7 @@ document.getElementById("inspDoneBtn").addEventListener("click", () => {
   const prev = inspRead(inspCurCar, inspSel);
   const wasDone = !!(prev && prev.done);
   let text = elInspText.value.trim();
-  const who = elInspWho.value.trim();
+  const who = prev ? String(prev.who || "").trim() : "";   // [INSP_NO_WHO_20261225] 예전 기록의 w 보존 · 새 기록은 ""
   const savedTs = Date.now();
   if (!wasDone){
     if (!inspWrite(inspCurCar, inspSel, text, who, savedTs, true)){
@@ -4005,8 +3941,6 @@ document.getElementById("inspDoneBtn").addEventListener("click", () => {
   setInspMsg(`${p.m}월 ${p.d}일 검차완료를 취소했습니다`, "ok");
   inspShareRecord(inspCurCar, inspSel, text, who, savedTs, false);
 });
-elInspWho.addEventListener("input", refreshInspWhoChips);
-
 /* ── 날짜 고르기 · 달 넘기기 · 목록으로 ── */
 function openInspCar(car){
   inspCurCar = car;
@@ -4064,11 +3998,11 @@ function setInspMsg(text, kind){
 document.getElementById("inspSave").addEventListener("click", () => {
   if (!inspCurCar || !inspSel) return;
   const text = elInspText.value.trim();
-  const who = elInspWho.value.trim();
   const prev = inspRead(inspCurCar, inspSel);
+  const who = prev ? String(prev.who || "").trim() : "";   // [INSP_NO_WHO_20261225] 예전 기록의 w 보존 · 새 기록은 ""
   const done = !!(prev && prev.done);   // [INSP_DONE_TOGGLE_20261225] 저장은 검차완료를 저절로 켜지 않는다(이미 켜져 있으면 그대로)
   if (!text && !who){
-    setInspMsg("점검 내용이나 점검자를 먼저 넣어 주세요", "err");
+    setInspMsg("점검 내용을 먼저 넣어 주세요", "err");
     try { elInspText.focus(); } catch(e){}
     return;
   }
