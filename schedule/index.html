@@ -64,7 +64,7 @@
   }
   .top-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
   .kicker{font-size:22px;font-weight:800;opacity:1;letter-spacing:-.02em;color:#fff;line-height:1.2}
-  .stats{display:flex;gap:6px;font-size:12px}
+  .stats{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
   .pill{background:rgba(255,255,255,.16);padding:4px 9px;border-radius:99px;white-space:nowrap}
 
   /* ── 연도·월 이동 ── */
@@ -81,10 +81,6 @@
   .mnav:focus-visible{outline:2px solid #fff;outline-offset:2px}
   .month-center{flex:1 1 auto;min-width:0;text-align:center}
   .m-kicker{font-size:11px;opacity:.76;letter-spacing:.08em}
-  .draft-tag{
-    display:inline-block;margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.02em;
-    background:#fde68a;color:#7c2d12;padding:2px 9px;border-radius:99px;vertical-align:middle;
-  }
   h1{
     font-family:"Do Hyeon", Pretendard, sans-serif;font-weight:400;
     font-size:22px;margin:1px 0 0;white-space:nowrap;
@@ -166,6 +162,7 @@
     background:var(--bg);transition:.12s;
   }
   .cell.empty{background:transparent;cursor:default}
+  .cell.none{background:transparent;cursor:default;border:1.5px dashed var(--line);opacity:.55}
   .cell.work{background:var(--work-bg)}
   .cell.off{background:var(--off-bg)}
   .cell.today{border-color:var(--today-ring);box-shadow:0 0 0 1px var(--today-ring) inset}
@@ -833,7 +830,6 @@
     <button type="button" class="mnav" id="mPrev" aria-label="지난 달 보기">◀</button>
     <div class="month-center">
       <h1 id="monthLabel">2026년 12월</h1>
-      <span id="monthDraft" class="draft-tag" hidden>초안</span>
     </div>
     <button type="button" class="mnav" id="mNext" aria-label="다음 달 보기">▶</button>
   </div>
@@ -1283,124 +1279,88 @@ const ROSTER_NOV = [
 ];
 
 
-/* ── 2027년 1월: 제가 짠 "초안"입니다 (회사 배차표 아님) ──
-   완전체 블록: 3일 블록 = 전주08:20 → 용인07:40 → 용인09:20 (한 차: 6684·6791·6850·6906),
-   전주·여주 사슬 = 전주08:45 → 여주08:00 2일 또는 전주-여주-전주-여주 4일 (한 차: 6580·5537).
-   6684는 이학수 전용(타 기사 0건). 6580·5537은 용인 0건. 휴무는 블록 사이에만. */
+/* ── 2027년 1월: 회사 배차표 원본 사진 그대로 (1일~17일) ──
+   2026-12-26 올린 원본 사진(2027년 1월 근무표)에 적힌 그대로 옮겼다.
+   18일~31일은 아직 원본 표가 없어 비워 둔다 → MONTHS["2027-01"].through = 17.
+   · BASE_2027_01   : 하법진 님 본인 일정 (달력·통계용)
+   · ROSTER_2027_01 : 기사 8명 전체 일정 (1~17일, W(출발시각, 노선, 차량번호) / O() = 휴무)
+   표에 적힌 그대로: 9:35 → 09:35, 7~8일 연속 7:40, 16·17일 차량 등도 고치지 않았다. */
 const BASE_2027_01 = {
-  1: {type:"work", route:"전주", time:"08:20", car:"6850", hol:"신정"},
-  2: {type:"work", route:"용인", time:"07:40", car:"6850"},
-  3: {type:"work", route:"용인", time:"09:20", car:"6850"},
-  4: {type:"off", route:"휴무", time:"", car:""},
-  5: {type:"off", route:"휴무", time:"", car:""},
-  6: {type:"work", route:"전주", time:"08:20", car:"6791"},
-  7: {type:"work", route:"용인", time:"07:40", car:"6791"},
-  8: {type:"work", route:"용인", time:"09:20", car:"6791"},
-  9: {type:"off", route:"휴무", time:"", car:""},
-  10: {type:"off", route:"휴무", time:"", car:""},
-  11: {type:"work", route:"전주", time:"08:45", car:"5537"},
-  12: {type:"work", route:"여주", time:"08:00", car:"5537"},
-  13: {type:"work", route:"전주", time:"08:45", car:"5537"},
-  14: {type:"work", route:"여주", time:"08:00", car:"5537"},
-  15: {type:"off", route:"휴무", time:"", car:""},
-  16: {type:"off", route:"휴무", time:"", car:""},
-  17: {type:"work", route:"전주", time:"08:20", car:"6906"},
-  18: {type:"work", route:"용인", time:"07:40", car:"6906"},
-  19: {type:"work", route:"용인", time:"09:20", car:"6906"},
-  20: {type:"off", route:"휴무", time:"", car:""},
-  21: {type:"off", route:"휴무", time:"", car:""},
-  22: {type:"work", route:"전주", time:"08:20", car:"6850"},
-  23: {type:"work", route:"용인", time:"07:40", car:"6850"},
-  24: {type:"work", route:"용인", time:"09:20", car:"6850"},
-  25: {type:"off", route:"휴무", time:"", car:""},
-  26: {type:"off", route:"휴무", time:"", car:""},
-  27: {type:"work", route:"전주", time:"08:45", car:"5537"},
-  28: {type:"work", route:"여주", time:"08:00", car:"5537"},
-  29: {type:"work", route:"전주", time:"08:45", car:"5537"},
-  30: {type:"work", route:"여주", time:"08:00", car:"5537"},
-  31: {type:"off", route:"휴무", time:"", car:""}
+  1:  {type:"work", route:"전주", time:"08:45", car:"5537", hol:"신정"},
+  2:  {type:"work", route:"여주", time:"08:00", car:"5537"},
+  3:  {type:"off",  route:"휴무", time:"", car:""},
+  4:  {type:"off",  route:"휴무", time:"", car:""},
+  5:  {type:"work", route:"전주", time:"08:20", car:"6906"},
+  6:  {type:"work", route:"용인", time:"07:40", car:"6906"},
+  7:  {type:"work", route:"용인", time:"09:35", car:"6906"},
+  8:  {type:"off",  route:"휴무", time:"", car:""},
+  9:  {type:"work", route:"전주", time:"08:20", car:"6906"},
+  10: {type:"work", route:"용인", time:"07:40", car:"6906"},
+  11: {type:"work", route:"용인", time:"09:35", car:"6906"},
+  12: {type:"off",  route:"휴무", time:"", car:""},
+  13: {type:"off",  route:"휴무", time:"", car:""},
+  14: {type:"work", route:"전주", time:"08:20", car:"6906"},
+  15: {type:"work", route:"용인", time:"07:40", car:"6906"},
+  16: {type:"work", route:"용인", time:"09:35", car:"6906"},
+  17: {type:"off",  route:"휴무", time:"", car:""}
 };
 
 const ROSTER_2027_01 = [
-  {name:"이학수", empno:"1600609", car0:"", d:[
-    W("09:20","용인","6684"), O(), O(), W("08:20","전주","6850"),
-    W("07:40","용인","6850"), W("09:20","용인","6850"), O(), O(),
-    W("08:20","전주","6684"), W("07:40","용인","6684"), W("09:20","용인","6684"), O(),
-    O(), W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:20","용인","6906"),
-    O(), O(), W("08:20","전주","6684"), W("07:40","용인","6684"),
-    W("09:20","용인","6684"), O(), O(), W("08:20","전주","6791"),
-    W("07:40","용인","6791"), W("09:20","용인","6791"), O(), W("08:20","전주","6684"),
-    W("07:40","용인","6684"), W("09:20","용인","6684"), O()
+  {name:"이학수", empno:"1600609", car0:"6684", d:[
+    W("09:35","용인","6684"), O(), W("08:45","전주","5537"), W("08:00","여주","5537"),
+    O(), W("08:20","전주","6684"), W("07:40","용인","6684"), W("07:40","용인","6684"),
+    W("09:35","용인","6684"), O(), O(), W("08:20","전주","6684"),
+    W("07:40","용인","6684"), W("09:35","용인","6684"), W("08:45","전주","5537"), W("08:00","여주","5537"),
+    O()
   ]},
-  {name:"정연호", empno:"1801056", car0:"", d:[
+  {name:"정연호", empno:"1801056", car0:"6850", d:[
     O(), O(), W("08:20","전주","6791"), W("07:40","용인","6791"),
-    W("09:20","용인","6791"), O(), O(), W("08:20","전주","6906"),
-    W("07:40","용인","6906"), W("09:20","용인","6906"), O(), O(),
-    W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:20","용인","6850"), O(),
-    O(), W("08:20","전주","6791"), W("07:40","용인","6791"), W("09:20","용인","6791"),
-    O(), O(), W("08:45","전주","5537"), W("08:00","여주","5537"),
-    W("08:45","전주","5537"), W("08:00","여주","5537"), O(), O(),
-    W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:20","용인","6850")
-  ]},
-  {name:"하법진", empno:"1900793", car0:"", me:true, d:[
-    W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:20","용인","6850"), O(),
-    O(), W("08:20","전주","6791"), W("07:40","용인","6791"), W("09:20","용인","6791"),
-    O(), O(), W("08:45","전주","5537"), W("08:00","여주","5537"),
-    W("08:45","전주","5537"), W("08:00","여주","5537"), O(), O(),
-    W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:20","용인","6906"), O(),
-    O(), W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:20","용인","6850"),
-    O(), O(), W("08:45","전주","5537"), W("08:00","여주","5537"),
-    W("08:45","전주","5537"), W("08:00","여주","5537"), O()
-  ]},
-  {name:"정영주", empno:"2300170", car0:"", d:[
-    W("07:40","용인","6791"), W("09:20","용인","6791"), O(), O(),
-    W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:20","용인","6906"), O(),
-    O(), W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:20","용인","6850"),
+    W("09:35","용인","6791"), O(), W("08:20","전주","6850"), W("09:35","용인","6850"),
     O(), O(), W("08:20","전주","6791"), W("07:40","용인","6791"),
-    W("09:20","용인","6791"), O(), O(), W("08:20","전주","6906"),
-    W("07:40","용인","6906"), W("09:20","용인","6906"), O(), O(),
-    W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:20","용인","6850"), O(),
-    O(), W("08:20","전주","6906"), W("07:40","용인","6906")
+    W("09:35","용인","6791"), O(), O(), W("08:45","전주","6850"),
+    W("07:40","용인","6850")
   ]},
-  {name:"김민수", empno:"1801025", car0:"", d:[
-    O(), W("08:45","전주","6580"), W("08:00","여주","6580"), W("08:45","전주","6580"),
-    W("08:00","여주","6580"), O(), O(), W("08:45","전주","6580"),
-    W("08:00","여주","6580"), W("08:45","전주","6580"), W("08:00","여주","6580"), O(),
+  {name:"하법진", empno:"1900793", car0:"6906", me:true, d:[
+    W("08:45","전주","5537"), W("08:00","여주","5537"), O(), O(),
+    W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:35","용인","6906"), O(),
+    W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:35","용인","6906"), O(),
+    O(), W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:35","용인","6906"),
+    O()
+  ]},
+  {name:"정영주", empno:"2300170", car0:"6791", d:[
+    W("07:40","용인","6791"), W("09:35","용인","6791"), O(), O(),
+    W("08:45","전주","5537"), W("08:00","여주","5537"), O(), W("08:20","전주","6791"),
+    W("07:40","용인","6791"), W("09:35","용인","6791"), O(), O(),
+    W("08:45","전주","6850"), W("07:40","용인","6850"), W("09:35","용인","6850"), O(),
+    W("08:20","전주","6684")
+  ]},
+  {name:"김민수", empno:"1801025", car0:"6580", d:[
     O(), W("08:45","전주","6580"), W("08:00","여주","6580"), W("08:45","전주","6580"),
     W("08:00","여주","6580"), O(), O(), W("08:45","전주","6580"),
     W("08:00","여주","6580"), W("08:45","전주","6580"), W("08:00","여주","6580"), O(),
     O(), W("08:45","전주","6580"), W("08:00","여주","6580"), O(),
-    O(), W("08:45","전주","6580"), W("08:00","여주","6580")
+    O()
   ]},
   {name:"문기석", empno:"2301562", car0:"", d:[
-    W("08:00","여주","6580"), O(), W("08:45","전주","5537"), W("08:00","여주","5537"),
-    O(), W("08:45","전주","6580"), W("08:00","여주","6580"), O(),
-    W("08:45","전주","5537"), W("08:00","여주","5537"), O(), W("08:45","전주","6580"),
-    W("08:00","여주","6580"), O(), W("08:45","전주","5537"), W("08:00","여주","5537"),
-    O(), W("08:45","전주","6580"), W("08:00","여주","6580"), O(),
+    W("08:00","여주","6580"), O(), O(), W("08:20","전주","6850"),
+    W("07:40","용인","6850"), W("09:35","용인","6850"), O(), O(),
     W("08:45","전주","5537"), W("08:00","여주","5537"), O(), W("08:45","전주","6580"),
     W("08:00","여주","6580"), O(), O(), W("08:45","전주","6580"),
-    W("08:00","여주","6580"), O(), W("08:45","전주","5537")
+    W("08:00","여주","6580")
   ]},
-  {name:"박상배", empno:"1200428", car0:"", d:[
-    O(), W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:20","용인","6906"),
-    O(), O(), W("08:20","전주","6850"), W("07:40","용인","6850"),
-    W("09:20","용인","6850"), O(), O(), W("08:20","전주","6791"),
-    W("07:40","용인","6791"), W("09:20","용인","6791"), O(), O(),
-    W("08:45","전주","5537"), W("08:00","여주","5537"), W("08:45","전주","5537"), W("08:00","여주","5537"),
-    O(), O(), W("08:20","전주","6906"), W("07:40","용인","6906"),
-    W("09:20","용인","6906"), O(), W("08:20","전주","6791"), W("07:40","용인","6791"),
-    W("09:20","용인","6791"), O(), O()
+  {name:"박상배", empno:"1200428", car0:"5537", d:[
+    O(), W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:35","용인","6906"),
+    O(), O(), W("08:45","전주","5537"), W("08:00","여주","5537"),
+    O(), O(), W("08:45","전주","5537"), W("08:00","여주","5537"),
+    W("08:45","전주","5537"), W("08:00","여주","5537"), O(), O(),
+    W("08:45","전주","5537")
   ]},
   {name:"박금우", empno:"2601485", car0:"", d:[
-    W("08:45","전주","5537"), W("08:00","여주","5537"), O(), O(),
-    W("08:45","전주","5537"), W("08:00","여주","5537"), W("08:45","전주","5537"), W("08:00","여주","5537"),
-    O(), O(), W("08:20","전주","6906"), W("07:40","용인","6906"),
-    W("09:20","용인","6906"), O(), O(), W("08:20","전주","6850"),
-    W("07:40","용인","6850"), W("09:20","용인","6850"), O(), O(),
-    W("08:20","전주","6791"), W("07:40","용인","6791"), W("09:20","용인","6791"), O(),
-    O(), W("08:20","전주","6906"), W("07:40","용인","6906"), W("09:20","용인","6906"),
-    O(), O(), W("08:20","전주","6791")
+    W("08:20","전주","6850"), W("07:40","용인","6850"), W("09:35","용인","6850"), O(),
+    O(), W("08:45","전주","6580"), W("08:00","여주","6580"), O(),
+    O(), W("08:45","전주","6850"), W("07:40","용인","6850"), W("09:35","용인","6850"),
+    O(), O(), W("08:20","전주","6791"), W("07:40","용인","6791"),
+    W("09:35","용인","6791")
   ]}
 ];
 
@@ -1421,7 +1381,7 @@ const ROSTER_2027_01 = [
 const MONTHS = {
   "2026-11": { base: BASE_NOV, roster: ROSTER_NOV }, // 11월: 배차표 원본 그대로
   "2026-12": { base: BASE, roster: ROSTER }, // 12월: 배차표 원본 그대로
-  "2027-01": { base: BASE_2027_01, roster: ROSTER_2027_01, draft: true }  // 2027년 1월: 제가 짠 초안(회사 확정표 아님)
+  "2027-01": { base: BASE_2027_01, roster: ROSTER_2027_01, through: 17 }  // [JAN2027_REAL] 2027년 1월: 배차표 원본 그대로(1~17일), 18~31일 미입력
 };
 
 const DOW = ["일","월","화","수","목","금","토"];
@@ -1440,16 +1400,20 @@ function monthInfo(key){
   const cell = MONTHS[key] || {};
   const base = cell.base || null;
   const roster = cell.roster || null;
+  const days = new Date(y, m, 0).getDate();        // 그 달 마지막 날 (11월=30, 12월=31)
+  /* [JAN2027_REAL] 표가 채워진 마지막 날 — 2027년 1월은 1~17일 원본만 있어 through: 17 */
+  const filledTo = (typeof cell.through === "number") ? Math.max(0, Math.min(days, cell.through)) : days;
   return {
     key, y, m,
     label: `${y}년 ${m}월`,
     short: `${m}월`,
     yearShort: `${String(y).slice(2)}년`,
-    days: new Date(y, m, 0).getDate(),        // 그 달 마지막 날 (11월=30, 12월=31)
+    days,                                     // 그 달 마지막 날
+    filledTo,                                 // 표가 채워진 마지막 날 (전체 달이면 days)
+    partial: filledTo < days,                 // 일부만 입력된 달
     startDow: new Date(y, m - 1, 1).getDay(), // 그 달 1일의 요일 → 앞 빈칸 수
     base, roster,
     hasData: !!(base && roster),
-    draft: !!cell.draft,
     declared: Object.prototype.hasOwnProperty.call(MONTHS, key)
   };
 }
@@ -1472,9 +1436,11 @@ function initialMonthKey(){
 
 let curKey = initialMonthKey();
 let cur = monthInfo(curKey);
-let selectedD = (curKey === nowKey && cur.hasData) ? now.getDate() : 1;
+/* [JAN2027_REAL] 표가 있는 마지막 날(없으면 그 달 마지막 날) */
+const lastFilledDay = mi => (mi && mi.filledTo) ? mi.filledTo : (mi ? mi.days : 1);
+let selectedD = (curKey === nowKey && cur.hasData) ? Math.max(1, Math.min(now.getDate(), lastFilledDay(cur))) : 1;
 
-const isToday = d => curKey === nowKey && cur.hasData && d === now.getDate();
+const isToday = d => curKey === nowKey && cur.hasData && d <= cur.filledTo && d === now.getDate();
 const mm = d => new Date(cur.y, cur.m - 1, d);   // 그 달 d일의 Date
 
 /* ══════════════════════════════════════════════════════════════
@@ -1520,6 +1486,8 @@ function dayFromRoster(p, d){
 
 /* 그 기사의 그날 — 그 사람 자료 + 그 사람 저장값만 쓴다(사람끼리 섞이지 않음) */
 function rawDayFor(p, d){
+  /* [JAN2027_REAL] 표가 없는 날(2027년 1월 18~31일)은 비워 둔다 */
+  if (cur && d > cur.filledTo) return {type:"none", route:"", time:"", car:"", note:"", hol:""};
   if (!p || isBasePerson(p)){
     const base = (cur.base && cur.base[d]) || {type:"off", route:"휴무", time:"", car:""};
     const ov = shiftPickOverride(curKey, d, BASE_OWNER_NAME);   // 이 폰 값·공유 값 중 더 최근 것
@@ -1556,7 +1524,7 @@ function clearMySaved(mk, d){
 function goMonth(key){
   curKey = key;
   cur = monthInfo(key);
-  selectedD = (curKey === nowKey && cur.hasData) ? now.getDate() : 1;
+  selectedD = (curKey === nowKey && cur.hasData) ? Math.max(1, Math.min(now.getDate(), lastFilledDay(cur))) : 1;
   if (selectedD > cur.days) selectedD = cur.days;
   if (selectedD < 1) selectedD = 1;
   renderAll();
@@ -1567,8 +1535,6 @@ function goMonth(key){
    ══════════════════════════════════════════════════════════════ */
 function renderHeader(){
   document.getElementById("monthLabel").textContent = cur.label;
-  const draftTag = document.getElementById("monthDraft");
-  if (draftTag) draftTag.hidden = !cur.draft;
 
   const stats = document.getElementById("stats");
   const focus = document.getElementById("focusBox");
@@ -1581,17 +1547,18 @@ function renderHeader(){
   }
 
   let w = 0, o = 0;
-  for (let d = 1; d <= cur.days; d++){
+  for (let d = 1; d <= cur.filledTo; d++){
     if (getDay(d).type === "work") w++; else o++;
   }
   stats.innerHTML = `<span class="pill" id="statWork">출근 ${w}일</span>`
-                  + `<span class="pill" id="statOff">휴무 ${o}일</span>`;
+                  + `<span class="pill" id="statOff">휴무 ${o}일</span>`
+                  + (cur.partial ? `<span class="pill" id="statPartial">${cur.m}월 1~${cur.filledTo}일 입력 · ${cur.filledTo + 1}~${cur.days}일 미입력</span>` : "");
 
-  const d = Math.min(selectedD, cur.days);
+  const d = Math.min(selectedD, cur.filledTo || cur.days);
   const t = getDay(d);
   const tod = isToday(d);
   const dow = DOW[mm(d).getDay()];
-  const hasNext = d < cur.days;
+  const hasNext = d < cur.filledTo;
   const n = hasNext ? getDay(d + 1) : null;
   const nDow = hasNext ? DOW[mm(d + 1).getDay()] : "";
 
@@ -1653,8 +1620,16 @@ function renderGrid(){
     grid.appendChild(e);
   }
   for (let d = 1; d <= cur.days; d++){
-    const info = getDay(d);
     const dow = mm(d).getDay();
+    if (d > cur.filledTo){
+      /* [JAN2027_REAL] 표가 없는 날(2027년 1월 18~31일): 날짜 숫자만 두고 비워 둔다 */
+      const blank = document.createElement("div");
+      blank.className = ["cell", "none", dow === 0 ? "sun" : (dow === 6 ? "sat" : "")].filter(Boolean).join(" ");
+      blank.innerHTML = `<div class="c-top"><span class="c-day num">${d}</span></div>`;
+      grid.appendChild(blank);
+      continue;
+    }
+    const info = getDay(d);
     const cell = document.createElement("div");
     cell.className = [
       "cell",
@@ -1699,7 +1674,7 @@ function buildRows(d){
 /* 그 달 실제 근무일수 (표에 손으로 적힌 숫자 대신 계산값) */
 function monthWorkDays(p){
   let n = 0;
-  for (let d = 1; d <= cur.days; d++) if (rawDayFor(p, d).type === "work") n++;
+  for (let d = 1; d <= cur.filledTo; d++) if (rawDayFor(p, d).type === "work") n++;
   return n;
 }
 
@@ -1728,6 +1703,17 @@ function renderDetail(){
   }
   box.hidden = false;
   const d = selectedD;
+  if (d > cur.filledTo){
+    /* [JAN2027_REAL] 표가 없는 날은 기사 줄 없이 안내만 */
+    const bDow = DOW[mm(d).getDay()];
+    box.innerHTML = `
+      <div class="d-head">
+        <div class="d-title">${cur.short} ${d}일 (${bDow})</div>
+        <span class="d-tag off">미입력</span>
+      </div>
+      <div class="d-note show">📝 ${cur.m}월 ${d}일은 아직 배차표가 없습니다. (${cur.m}월 1~${cur.filledTo}일만 입력됨)</div>`;
+    return;
+  }
   const info = getDay(d);
   const dow = DOW[mm(d).getDay()];
   const rows = buildRows(d);
@@ -1779,7 +1765,8 @@ function renderFooter(){
   } else {
     t1.hidden = false;
     t3.hidden = false;
-    t1.textContent = (cur.draft ? "※ 이 달 표는 회사 확정표가 아니라 제가 짠 초안입니다. " : "") + "날짜를 누르면 그날 기사 8명 전원의 근무·휴무가 한 줄씩 나옵니다.";
+    t1.textContent = "날짜를 누르면 그날 기사 8명 전원의 근무·휴무가 한 줄씩 나옵니다."
+      + (cur.partial ? ` (${cur.m}월 1~${cur.filledTo}일 입력됨 · ${cur.filledTo + 1}~${cur.days}일 미입력)` : "");
     t2.textContent = "기사 이름을 누르면 그 사람이 '나'로 바뀌고, 화면도 그 사람 기준으로 바뀝니다.";
   }
 }
@@ -1931,10 +1918,12 @@ let sheetIdx = null;
 function monthEntries(p){
   const out = [];
   for (let d = 1; d <= cur.days; d++){
+    /* [JAN2027_REAL] 표가 없는 날은 blank 로 표시해 기사 시트에서 비워 둔다 */
+    if (d > cur.filledTo){ out.push({d, blank:true, off:false, hol:"", t:"", r:"", c:"", m:""}); continue; }
     const baseHol = (cur.base && cur.base[d] && cur.base[d].hol) || "";
     const g = rawDayFor(p, d);
     out.push({
-      d, off: g.type !== "work", hol: g.hol || baseHol,
+      d, blank:false, off: g.type !== "work", hol: g.hol || baseHol,
       t: g.time || "", r: g.route || "", c: g.car || "", m: g.note || ""
     });
   }
@@ -1990,8 +1979,9 @@ function renderSheet(){
   }
 
   const list = monthEntries(p);
-  const works = list.filter(x => !x.off).length;
-  const offs = list.length - works;
+  const filled = list.filter(x => !x.blank);
+  const works = filled.filter(x => !x.off).length;
+  const offs = filled.length - works;
 
   driverHead.innerHTML = `
     <div class="sh-top">
@@ -2011,6 +2001,10 @@ function renderSheet(){
   let cells = `<div class="cell empty" aria-hidden="true"></div>`.repeat(cur.startDow);
   list.forEach(x => {
     const dow = mm(x.d).getDay();
+    if (x.blank){
+      cells += `<div class="cell none" aria-hidden="true"><div class="c-top"><span class="c-day num">${x.d}</span></div></div>`;
+      return;
+    }
     const offTxt = x.r.indexOf("신청") > -1 ? "신청휴" : "휴무";
     const cls = [
       "cell",
@@ -2048,7 +2042,9 @@ function renderSheet(){
         return `<div class="sh-memo"><span class="sh-memo-d num">${x.d}일 (${dow})</span><span class="sh-memo-t">${x.m}</span></div>`;
       }).join("")}
     </div>` : ""}
-    <div class="sheet-note">${cur.label} 1일 ~ ${cur.days}일 전체 일정</div>`;
+    <div class="sheet-note">${cur.partial
+      ? `${cur.label} 1일 ~ ${cur.filledTo}일 입력됨 · ${cur.filledTo + 1}일 ~ ${cur.days}일 미입력`
+      : `${cur.label} 1일 ~ ${cur.days}일 전체 일정`}</div>`;
 
   driverHead.querySelector("#shClose").addEventListener("click", () => closeDriver());
   bindSheetMonth();
